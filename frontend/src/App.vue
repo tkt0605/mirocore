@@ -74,6 +74,7 @@ const toggleSidebar = () => {
   width: 56px;
   height: 100%;
   z-index: 20;
+  padding: 12px;
 }
 .sidebar-section button{
   position: absolute;
@@ -96,18 +97,6 @@ main {
   min-height: 0;
 }
 
-/* .face-prompt-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 480px);
-} */
-
-/* .prompt-bar-section {
-  flex: none;
-  padding: 12px 16px 16px;
-} */
 .screen-section {
   flex: 1;
   width: 100%;
