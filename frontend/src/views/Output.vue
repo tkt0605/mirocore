@@ -162,63 +162,63 @@ const openMemory = async (mode: MemoryMode, text: string): Promise<void> => {
 }
 
 const submitSearch = (): void => {
-  const text = draft.value.trim()
-  if (text === '') {
-    return
-  }
-  const mode: MemoryMode = exactMatch.value ? 'memory_read' : 'memory_get'
-  void openMemory(mode, text)
+//   const text = draft.value.trim()
+//   if (text === '') {
+//     return
+//   }
+//   const mode: MemoryMode = exactMatch.value ? 'memory_read' : 'memory_get'
+//   void openMemory(mode, text)
 }
 
 const submitWrite = (): void => {
-  const text = draft.value.trim()
-  if (text === '') {
-    return
-  }
-  void openMemory('memory_write', text)
+//   const text = draft.value.trim()
+//   if (text === '') {
+//     return
+//   }
+//   void openMemory('memory_write', text)
 }
 
 const askDelete = (memory: string): void => {
-  pendingDelete.value = memory
+//   pendingDelete.value = memory
 }
 
 const cancelDelete = (): void => {
-  pendingDelete.value = null
+//   pendingDelete.value = null
 }
 
 const confirmDelete = async (): Promise<void> => {
-  const target = pendingDelete.value
-  if (target === null) {
-    return
-  }
-  const current = ++requestId
-  status.value = 'loading'
-  message.value = '削除しています。'
-  try {
-    const data = await requestMemory('delete', 'DELETE', {
-      user_name: userName,
-      text: target,
-    })
-    if (current !== requestId) {
-      return
-    }
-    message.value = typeof data.message === 'string' ? data.message : '記憶を削除しました。'
-    const nextResults = asStrings(data.results)
-    if (data.deleted === true) {
-      results.value = results.value.filter((item) => item !== target)
-    } else if (nextResults.length > 0) {
-      results.value = nextResults
-    }
-    status.value = 'ready'
-    pendingDelete.value = null
-  } catch (error) {
-    if (current !== requestId) {
-      return
-    }
-    console.error('Error deleting memory:', error)
-    message.value = '記憶の操作に失敗しました。'
-    status.value = 'error'
-  }
+//   const target = pendingDelete.value
+//   if (target === null) {
+//     return
+//   }
+//   const current = ++requestId
+//   status.value = 'loading'
+//   message.value = '削除しています。'
+//   try {
+//     const data = await requestMemory('delete', 'DELETE', {
+//       user_name: userName,
+//       text: target,
+//     })
+//     if (current !== requestId) {
+//       return
+//     }
+//     message.value = typeof data.message === 'string' ? data.message : '記憶を削除しました。'
+//     const nextResults = asStrings(data.results)
+//     if (data.deleted === true) {
+//       results.value = results.value.filter((item) => item !== target)
+//     } else if (nextResults.length > 0) {
+//       results.value = nextResults
+//     }
+//     status.value = 'ready'
+//     pendingDelete.value = null
+//   } catch (error) {
+//     if (current !== requestId) {
+//       return
+//     }
+//     console.error('Error deleting memory:', error)
+//     message.value = '記憶の操作に失敗しました。'
+//     status.value = 'error'
+//   }
 }
 </script>
 
@@ -226,7 +226,7 @@ const confirmDelete = async (): Promise<void> => {
   <div class="workspace">
     <header class="workspace-header">
       <RouterLink class="back-link" :to="{ name: 'index' }">← ホームへ戻る</RouterLink>
-      <div class="title-row">
+      <div class="face-center">
         <Expressive :face-size="100" />
         <h1>記憶を見る</h1>
       </div>
@@ -239,8 +239,13 @@ const confirmDelete = async (): Promise<void> => {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input v-model="draft" type="text" placeholder="例：好きな食べ物" aria-label="探す記憶" />
-          <button type="submit" class="search-button">検索</button>
+          <input
+            v-model="draft"
+            type="text"
+            placeholder="例：好きな食べ物"
+            aria-label="探す記憶"
+            @keydown.enter.prevent="submitSearch"
+          />
         </label>
         <button type="button" class="remember-button" @click="submitWrite">覚えてもらう</button>
       </form>
@@ -284,19 +289,19 @@ const confirmDelete = async (): Promise<void> => {
 .workspace {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 16px;
   box-sizing: border-box;
   width: min(100%, 800px);
   height: 100%;
   min-height: 0;
-  padding: 32px 24px;
+  padding: 24px;
   overflow-y: auto;
 }
 
 .workspace-header {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 }
 
 .back-link {
@@ -309,15 +314,16 @@ const confirmDelete = async (): Promise<void> => {
   text-decoration: underline;
 }
 
-.title-row {
+.face-center {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 4px;
 }
 
-.title-row h1 {
+.face-center h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 16px;
   white-space: nowrap;
   font-weight: 500;
   letter-spacing: -0.24px;
@@ -328,12 +334,13 @@ const confirmDelete = async (): Promise<void> => {
 .finder {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 }
 
 .search-row {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
 }
 
 .search-field {
@@ -342,9 +349,10 @@ const confirmDelete = async (): Promise<void> => {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px;
+  height: 44px;
+  padding: 0 12px;
   border: 1px solid var(--control-border);
+  border-radius: 999px;
   background: var(--control);
   color: var(--text);
 }
@@ -363,19 +371,26 @@ const confirmDelete = async (): Promise<void> => {
   outline: none;
 }
 
-.search-button,
-.remember-button,
+.remember-button{
+    height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;    
+}
+
 .delete-button,
 .cancel-button,
 .confirm-button {
-  min-height: 44px;
-  padding: 8px 16px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
 }
 
-.search-button,
 .delete-button,
 .cancel-button {
   border: 1px solid var(--control-border);
@@ -412,16 +427,15 @@ const confirmDelete = async (): Promise<void> => {
 .memory-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
 }
 
 .list-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  padding-bottom: 4px;
 }
 
 .list-head h2,
@@ -443,10 +457,10 @@ const confirmDelete = async (): Promise<void> => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  background: var(--bg);
+  gap: 12px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
 }
 
 .memory-card p {
@@ -458,9 +472,10 @@ const confirmDelete = async (): Promise<void> => {
 .memory-card.is-confirming {
   flex-direction: column;
   align-items: stretch;
-  gap: 16px;
-  border-color: var(--text-h);
-  background: #fafafa;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
 }
 
 .is-struck {
@@ -471,9 +486,7 @@ const confirmDelete = async (): Promise<void> => {
 .confirm-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  gap: 8px;
 }
 
 .confirm-row > span {
@@ -503,14 +516,13 @@ button:focus-visible,
 
 @media (max-width: 720px) {
   .search-row,
-  .memory-card,
+  .memory-card.is-confirming,
   .confirm-row {
     flex-direction: column;
     align-items: stretch;
   }
 
   .remember-button,
-  .delete-button,
   .confirm-actions button {
     width: 100%;
   }
