@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { RouterView } from 'vue-router';
+import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router';
 import Sidebar from './components/AppDesign/Sidebar.vue';
 
 
