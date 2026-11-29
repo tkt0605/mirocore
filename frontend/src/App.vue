@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router';
+import { RouterView } from 'vue-router';
 import Sidebar from './components/AppDesign/Sidebar.vue';
 
 
@@ -75,10 +75,18 @@ const toggleSidebar = () => {
   height: 100%;
   z-index: 20;
   padding: 12px;
+  border-right: 1px solid var(--border);
+  color: var(--text);
+  background: var(--bg);
 }
 .sidebar-section button{
   position: absolute;
   z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
 }
 .content {
   flex: 1;
@@ -92,8 +100,7 @@ main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  min-width: 0;
   min-height: 0;
 }
 
