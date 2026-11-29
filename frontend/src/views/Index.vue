@@ -8,6 +8,7 @@ import ModeSlecter from '../components/Mirocore/ModeSlecter.vue'
 const router = useRouter()
 const selectedMode = ref<'memory_get' | 'memory_write'>('memory_write')
 
+// 上のモードの切り替えごとにplaceholderを変更する。
 const placeholder = computed((): string => {
   if (selectedMode.value === 'memory_get') {
     return '探したいことを入力してください'
