@@ -1,35 +1,19 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-
-withDefaults(
-  defineProps<{
-    placeholder?: string
-  }>(),
-  {
-    placeholder: 'ここに記憶したいことを入力してください',
-  },
-)
-
 const Prompttext = ref('')
 
 const emit = defineEmits<{
-  (e: 'submit-prompt', text: string): void
+    (e: "submit-prompt", text: string): void
 }>()
 
 const SubmitPrompt = (): void => {
-  const text = Prompttext.value.trim()
-  if (text === '') {
-    return
-  }
-  emit('submit-prompt', text)
+    const text = Prompttext.value
+    if (text === ""){
+        return
+    }
+    emit("submit-prompt", text)
 }
 
-const onKeydown = (event: KeyboardEvent): void => {
-  if (event.key === 'Enter' && !event.shiftKey) {
-    event.preventDefault()
-    SubmitPrompt()
-  }
-}
 </script>
 
 <template>

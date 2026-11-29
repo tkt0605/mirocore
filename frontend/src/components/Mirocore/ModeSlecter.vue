@@ -1,22 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-
+import { ref } from 'vue';
 const modes = [
-  { id: 'memory_get', text: '記憶を探す' },
-  { id: 'memory_write', text: '覚えてもらう' },
-] as const
-
-type ModeId = (typeof modes)[number]['id']
-
-const selectedMode = ref<ModeId>('memory_write')
+    { id: "memory_get", text: "引き出す" },
+    { id: "memory_read", text: "読み出す" },
+    { id: "memory_write", text: "書き込む" },
+    { id: "memory_delete", text: "消去する" },
+]
+const selectedMode = ref<(typeof modes)[number]['id']>('memory_get')
 
 const emit = defineEmits<{
-  (e: 'submit-mode', mode: ModeId): void
+    (e: "submit-mode", mode: (typeof modes)[number]['id']): void
 }>()
 
-const SubmitMode = (mode: ModeId): void => {
-  selectedMode.value = mode
-  emit('submit-mode', mode)
+const SubmitMode = (mode: (typeof modes)[number]['id']): void => {
+    selectedMode.value = mode
+    emit('submit-mode', mode)
 }
 </script>
 
