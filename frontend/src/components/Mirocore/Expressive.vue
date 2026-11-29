@@ -14,8 +14,6 @@ const props = withDefaults(
   }
 )
 
-const botStatus = ref<"idle" | "speaking" | "thinking" | "listening" | "offline" >("idle")
-
 onMounted(() => {
   const canvas =  expressiveCanvas.value
   if (!canvas) return
@@ -40,7 +38,11 @@ onMounted(() => {
 
   // ctx.scale(dpr, dpr)
   ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0)
-  // drawFace(ctx, centerX, centerY, 1)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reducedMotion) {
+    drawFace(ctx, centerX, centerY, 1)
+    return
+  }
   animationFrameId = requestAnimationFrame((timestamp) => {
     MirocFaceAnimation(timestamp, ctx, centerX, centerY, baseWidth, baseHeight)
   })
@@ -170,14 +172,14 @@ onUnmounted(() => {
 
 <style scoped>
 .expressive {
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   display: flex;
   justify-content: center;
 }
 
 #expressive-canvas {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
 }
 </style>
