@@ -1,225 +1,152 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import Expressive from '../components/Mirocore/Expressive.vue'
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import Expressive from '../components/Mirocore/Expressive.vue';
+import PromptBar from '../components/Mirocore/PromptBar.vue';
+import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
 
-type MemoryMode = 'memory_get' | 'memory_read' | 'memory_write'
-type RequestStatus = 'idle' | 'loading' | 'ready' | 'error'
 
-const route = useRoute()
-const router = useRouter()
-const userName = 'takato'
-const draft = ref('')
-const exactMatch = ref(false)
+const route = useRoute();
 const results = ref<string[]>([])
-const message = ref('')
-const status = ref<RequestStatus>('idle')
-const lastMode = ref<MemoryMode | null>(null)
-const pendingDelete = ref<string | null>(null)
-let requestId = 0
 
-const heading = computed((): string => {
-  if (message.value !== '') {
-    return message.value
-  }
-  if (lastMode.value === 'memory_write') {
-    return '保存した記憶'
-  }
-  if (lastMode.value === 'memory_get' || lastMode.value === 'memory_read') {
-    return '検索結果'
-  }
-  return '記憶'
+const mode = route.query.mode
+const prompt = route.query.prompt
+
+const user = "takato"
+const message = ref<string>("")
+
+onMounted(async () => {
+    if (typeof prompt !== "string"){
+        return;
+    }
+    try {
+        if(mode === "memory_get"){
+            await searchMemory(user, prompt)
+        }else if (mode === "memory_read"){
+            await readMemory(user, prompt)
+        }else if (mode === "memory_write"){
+            await writeMemory(user, prompt)
+        }else if (mode === "memory_delete"){
+            await deleteMemory(user, prompt)
+        }
+    } catch (error) {
+        console.error("Error fetching memory search results:", error)
+        message.value = "エラーが発生しました。"
+        return;
+    }
 })
 
-const queryText = (value: unknown): string => {
-  return typeof value === 'string' ? value : ''
-}
-
-const asStrings = (value: unknown): string[] => {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  return value.filter((item): item is string => typeof item === 'string')
-}
-
-const modeFromQuery = (value: unknown): MemoryMode => {
-  if (value === 'memory_write' || value === 'memory_read' || value === 'memory_get') {
-    return value
-  }
-  return 'memory_get'
-}
-
-const requestMemory = async (
-  path: string,
-  method: 'GET' | 'POST' | 'DELETE',
-  params: Record<string, string>,
-  body?: Record<string, string>,
-): Promise<Record<string, unknown>> => {
-  const query = new URLSearchParams(params)
-  const response = await fetch(`http://localhost:8000/api/memory/${path}?${query.toString()}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  let data: Record<string, unknown> = {}
-  try {
-    const parsed: unknown = await response.json()
-    if (typeof parsed === 'object' && parsed !== null) {
-      data = parsed as Record<string, unknown>
+const searchMemory = async(user: string, prompt: string): Promise<void> => {
+    try{
+        const params = new URLSearchParams({
+            user_name: user,
+            query: prompt,
+        })
+        const response = await fetch(
+            `http://localhost:8000/api/memory/search?${params.toString()}`,
+            {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                }
+            }
+        )
+        const data = await response.json()
+        if (!response.ok) {
+            throw new Error(data.detail || "Failed to fetch memory search results")
+        }
+        results.value = data.results
+    }catch(error){
+        console.error("Error fetching memory search results:", error)
     }
-  } catch {
-    throw new Error('応答を読み取れませんでした。')
-  }
-  if (!response.ok) {
-    throw new Error('記憶の操作に失敗しました。')
-  }
-  return data
 }
 
-const runRequest = async (mode: MemoryMode, text: string): Promise<void> => {
-  const current = ++requestId
-  status.value = 'loading'
-  message.value = mode === 'memory_write' ? '保存しています。' : '検索しています。'
-  lastMode.value = mode
-  pendingDelete.value = null
-  results.value = []
-  try {
-    if (mode === 'memory_write') {
-      const data = await requestMemory(
-        'write',
-        'POST',
-        { user_name: userName, text },
-        { user_name: userName, text },
-      )
-      if (current !== requestId) {
-        return
-      }
-      message.value = typeof data.message === 'string' ? data.message : '記憶を追加しました。'
-      results.value = data.saved === true && typeof data.memory === 'string' ? [data.memory] : []
-    } else if (mode === 'memory_read') {
-      const data = await requestMemory('read', 'GET', { user_name: userName, text })
-      if (current !== requestId) {
-        return
-      }
-      results.value = asStrings(data.results)
-      message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
-    } else {
-      const data = await requestMemory('search', 'GET', { user_name: userName, query: text })
-      if (current !== requestId) {
-        return
-      }
-      results.value = asStrings(data.results)
-      message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
+const readMemory = async(user: string, prompt: string): Promise<void> => {
+    try {
+        const params = new URLSearchParams({
+            user_name: user,
+            text: prompt
+        })
+        const response = await fetch(
+            `http://localhost:8000/api/memory/read?${params.toString()}`,
+            {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                }
+            }
+        )
+        const data = await response.json()
+        if (!response.ok){
+            throw new Error(data.detail || "Failed to read memory")
+        }
+        results.value = data.results
+    } catch (error) {
+        console.error("Error reading memory:", error)
+        message.value = "エラーが発生しました。"
+        return;
     }
-    status.value = 'ready'
-  } catch (error) {
-    if (current !== requestId) {
-      return
+}
+const writeMemory = async(user: string, prompt: string): Promise<void> => {
+    try {
+        const params = new URLSearchParams({
+            user_name: user,
+            text:  prompt
+        })
+        const response = await fetch(
+            `http://localhost:8000/api/memory/write?${params.toString()}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    user_name: user,
+                    text: prompt
+                })
+            }
+        )
+        const data = await response.json()
+        if (!response.ok){
+            throw new Error(data.detail || "Failed to write memory")
+        }
+        message.value = data.message
+        results.value = data.saved && typeof data.memory === "string" ? [data.memory] : []
+    }catch (error) {
+        console.error("Error writing memory:", error)
+        message.value = "エラーが発生しました。"
+        return;
     }
-    console.error('Error requesting memory:', error)
-    message.value = '記憶の操作に失敗しました。'
-    results.value = []
-    status.value = 'error'
-  }
 }
 
-const loadFromRoute = async (): Promise<void> => {
-  const text = queryText(route.query.prompt)
-  const mode = modeFromQuery(route.query.mode)
-  draft.value = text
-  exactMatch.value = mode === 'memory_read'
-  if (text === '') {
-    requestId += 1
-    results.value = []
-    message.value = ''
-    status.value = 'idle'
-    lastMode.value = null
-    pendingDelete.value = null
-    return
-  }
-  await runRequest(mode, text)
+const deleteMemory = async(user: string, prompt: string): Promise<void> => {
+    try {
+        const params = new URLSearchParams({
+            user_name: user,
+            text: prompt
+        })
+        const response = await fetch(
+            `http://localhost:8000/api/memory/delete?${params.toString()}`,
+            {
+                method: "delete",
+                headers: {
+                    "Content-Type": "application/json",
+                }
+            }
+        )
+        const data = await response.json()
+        if (!response.ok){
+            throw new Error(data.detail || "Failed to delete memory")
+        }
+        message.value = data.message
+        results.value = data.deleted
+    } catch (error) {
+        console.error("Error deleting memory:", error)
+        message.value = "エラーが発生しました。"
+        return;
+    }
 }
 
-watch(() => [route.query.mode, route.query.prompt], () => {
-  void loadFromRoute()
-}, { immediate: true })
-
-const openMemory = async (mode: MemoryMode, text: string): Promise<void> => {
-  const same = route.query.mode === mode && route.query.prompt === text
-  if (!same) {
-    await router.push({
-      name: 'output',
-      query: {
-        mode,
-        prompt: text,
-      },
-    })
-    return
-  }
-  await runRequest(mode, text)
-}
-
-const submitSearch = (): void => {
-//   const text = draft.value.trim()
-//   if (text === '') {
-//     return
-//   }
-//   const mode: MemoryMode = exactMatch.value ? 'memory_read' : 'memory_get'
-//   void openMemory(mode, text)
-}
-
-const submitWrite = (): void => {
-//   const text = draft.value.trim()
-//   if (text === '') {
-//     return
-//   }
-//   void openMemory('memory_write', text)
-}
-
-const askDelete = (memory: string): void => {
-//   pendingDelete.value = memory
-}
-
-const cancelDelete = (): void => {
-//   pendingDelete.value = null
-}
-
-const confirmDelete = async (): Promise<void> => {
-//   const target = pendingDelete.value
-//   if (target === null) {
-//     return
-//   }
-//   const current = ++requestId
-//   status.value = 'loading'
-//   message.value = '削除しています。'
-//   try {
-//     const data = await requestMemory('delete', 'DELETE', {
-//       user_name: userName,
-//       text: target,
-//     })
-//     if (current !== requestId) {
-//       return
-//     }
-//     message.value = typeof data.message === 'string' ? data.message : '記憶を削除しました。'
-//     const nextResults = asStrings(data.results)
-//     if (data.deleted === true) {
-//       results.value = results.value.filter((item) => item !== target)
-//     } else if (nextResults.length > 0) {
-//       results.value = nextResults
-//     }
-//     status.value = 'ready'
-//     pendingDelete.value = null
-//   } catch (error) {
-//     if (current !== requestId) {
-//       return
-//     }
-//     console.error('Error deleting memory:', error)
-//     message.value = '記憶の操作に失敗しました。'
-//     status.value = 'error'
-//   }
-}
 </script>
 
 <template>
