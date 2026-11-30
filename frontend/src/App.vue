@@ -46,14 +46,6 @@ const toggleSidebar = () => {
       <Sidebar :is-open=isSidebarOpen @toggle-sidebar="toggleSidebar" />
     </aside>
     <main>
-      <!-- Mirocの表情を表す。Canvasを載せる -->
-      <!-- <section class="face-prompt-section">
-        <Expressive />
-        <PromptBar />
-        <section class="screen-section">
-          <router-view />
-        </section>
-      </section> -->
       <section class="screen-section">
         <router-view />
       </section>
