@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 const modes = [
-    { id: "memory_get", text: "引き出す" },
-    { id: "memory_read", text: "読み出す" },
-    { id: "memory_write", text: "書き込む" },
-    { id: "memory_delete", text: "消去する" },
+    { id: "memory_get", text: "聞く" },
+    { id: "memory_post", text: "覚える" },
 ]
 const selectedMode = ref<(typeof modes)[number]['id']>('memory_get')
 
