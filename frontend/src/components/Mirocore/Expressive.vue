@@ -170,14 +170,14 @@ onUnmounted(() => {
 
 <style scoped>
 .expressive {
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   display: flex;
   justify-content: center;
 }
 
 #expressive-canvas {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
 }
 </style>

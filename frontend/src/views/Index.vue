@@ -2,16 +2,33 @@
 import Expressive from '../components/Mirocore/Expressive.vue';
 import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const selected_mode = ref<string>('memory_get');
 
-const SelectedMode = (mode: string) => {
+const modes = [
+  { id: "memory_get", text: "聞く" },
+  { id: "memory_post", text: "覚える" },
+] 
+const selectMode = (mode: (typeof modes)[number]['id']) => {
     selected_mode.value = mode
     console.log("選択されたモード：", selected_mode.value)
 }
+
+const selected_mode = ref<typeof modes[number]['id']>('memory_get')
+
+const placeholder = computed(() => {
+  if (selected_mode.value === "memory_get"){
+    return "ここに聞きたいことを入力してください"
+  } else if (selected_mode.value === "memory_post"){
+    return "ここに覚えてほしいことを入力してください"
+  }
+  return undefined
+})
+
+
+
 const submitPrompt = (text: string) => {
     router.push({
         name: 'output',
@@ -25,86 +42,67 @@ const submitPrompt = (text: string) => {
 </script>
 
 <template>
-    <div class="home-container">
-        <section class="home-sections">
-            <Expressive :face-size="300" />
-            <PromptBar @submit-prompt="submitPrompt" />
-        </section>
-        <ModeSlecter @submit-mode="SelectedMode" />
+  <div class="home">
+    <section class="face-block">
+      <Expressive :face-size="240" />
+      <div class="greeting">
+        <h1>今日は、何を覚えておこう？</h1>
+        <p>あなたの記憶を大切に保管します。</p>
+      </div>
+    </section>
+    <div class="composer-block">
+      <ModeSlecter @submit-mode="selectMode" />
+      <PromptBar :placeholder="placeholder" @submit-prompt="submitPrompt" />
     </div>
+  </div>
 </template>
 
 <style scoped>
-/* .home-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 480px);
-}
-
-.home-sections {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
-.mode-select-belt {
-  width: 100%;
-}
-
-.mode-select-belt ul {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mode-select-belt button {
-  padding: 6px 12px;
-  border: 1px solid #ccc;
-  background: #fff;
-}
-
-.mode-select-belt button[aria-pressed="true"] {
-  background: #f0f0f0;
-} */
-.home-container {
+.home {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 32px;
   box-sizing: border-box;
-  width: min(100%, 800px);
+  width: min(100%, 680px);
   height: 100%;
   padding: 32px 24px;
 }
 
-.home-sections,
-.mode-select-belt {
+.face-block,
+.composer-block {
   width: 100%;
 }
 
-.home-sections {
+.face-block {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 25px;
+  gap: 24px;
 }
 
-.home-sections :deep(#expressive-canvas) {
-  width: 100%;
-  height: 36svh;
+.greeting {
+  text-align: center;
 }
 
-.home-sections :deep(.prompt-bar) {
-  width: 100%;
-  max-width: none;
+.greeting h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  line-height: 118%;
+  color: var(--text-h);
 }
 
+.greeting p {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.composer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 </style>

@@ -28,7 +28,8 @@ const emit = defineEmits<{
   width: 240px;
   height: 100%;
   padding: 56px 16px 16px;
-  border-right: 1px solid #ccc;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
 }
 nav {
   display: flex;

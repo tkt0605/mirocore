@@ -33,12 +33,12 @@ const toggleSidebar = () => {
 <template>
   <div class="app-container">
     <aside class="sidebar-section" :class="{ 'is-open': isSidebarOpen }">
-      <button @click="toggleSidebar" type="button" aria-label="メニューを開く" v-if="!isSidebarOpen">
+      <button @click="toggleSidebar" type="button" class="sidebar-button" aria-label="メニューを開く" v-if="!isSidebarOpen">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-menu-app" viewBox="0 0 16 16">
           <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zM1.5 1a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5zM0 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm1 3v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2zm14-1V8a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2zM2 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0 4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"/>
         </svg>
       </button>
-      <button @click="toggleSidebar" type="button" aria-label="メニューを閉じる" v-if="isSidebarOpen">
+      <button @click="toggleSidebar" type="button" class="sidebar-button" aria-label="メニューを閉じる" v-if="isSidebarOpen">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-menu-app-fill" viewBox="0 0 16 16">
           <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zM0 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm1 3v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2zm14-1V8a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2zM2 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0 4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"/>
         </svg>  
@@ -46,14 +46,6 @@ const toggleSidebar = () => {
       <Sidebar :is-open=isSidebarOpen @toggle-sidebar="toggleSidebar" />
     </aside>
     <main>
-      <!-- Mirocの表情を表す。Canvasを載せる -->
-      <!-- <section class="face-prompt-section">
-        <Expressive />
-        <PromptBar />
-        <section class="screen-section">
-          <router-view />
-        </section>
-      </section> -->
       <section class="screen-section">
         <router-view />
       </section>
@@ -72,12 +64,29 @@ const toggleSidebar = () => {
   position: relative;
   flex: none;
   width: 56px;
-  height: 100%;
+  height: auto;
   z-index: 20;
+  padding: 12px;
+  /* border-right: 1px solid var(--border); */
+  color: var(--text);
+  background: var(--bg);
 }
 .sidebar-section button{
   position: absolute;
   z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.sidebar-button{
+  width: 44px;
+  height: auto;
+  margin-bottom: 12px;
+  border-radius: 25%;
+  border: 1px solid var(--border);
+
 }
 .content {
   flex: 1;
@@ -91,23 +100,10 @@ main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  min-width: 0;
   min-height: 0;
 }
 
-/* .face-prompt-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 480px);
-} */
-
-/* .prompt-bar-section {
-  flex: none;
-  padding: 12px 16px 16px;
-} */
 .screen-section {
   flex: 1;
   width: 100%;

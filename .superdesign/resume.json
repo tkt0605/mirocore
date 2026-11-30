@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/": {
+      "targetKind": "existing-ui",
+      "projectId": "ce4fdfe9-ff25-4d8e-b07a-1d510f1751fe",
+      "baselineDraftId": "365d02cb-d6ee-43a8-92a0-6465675c58b8",
+      "activeDraftId": "cf46bca2-0127-4211-a4ac-370e2140d9b9",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "frontend/src/App.vue",
+        "frontend/src/components/AppDesign/Sidebar.vue",
+        "frontend/src/views/Index.vue",
+        "frontend/src/components/Mirocore/Expressive.vue",
+        "frontend/src/components/Mirocore/PromptBar.vue",
+        "frontend/src/components/Mirocore/ModeSlecter.vue",
+        "frontend/src/style.css"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "ed39e07dee615e89303ff999709cb6553cb334ee5d039288fae57188c268fa19",
+        "frontend/src/App.vue": "2ea423fbd97ff66da8173fba51a4aeb67ee66193e674e4c9b7f3bf25188e4ee5",
+        "frontend/src/components/AppDesign/Sidebar.vue": "b1e24c2c632bbe0592445bc6585d6622041934da636765dd9f803c3752c27313",
+        "frontend/src/views/Index.vue": "82905e69642a13a67c81f233c2fd744664612df10c938b33960da13787320644",
+        "frontend/src/components/Mirocore/Expressive.vue": "ece680fcb5e34ef8b63ca95a5d645cd33e29f7b274e78350f64cfeeda9c21506",
+        "frontend/src/components/Mirocore/PromptBar.vue": "7256a4e5bd503f17eeca1b7f54c22487c3d45ab38e89da528cfbe0785e1b8548",
+        "frontend/src/components/Mirocore/ModeSlecter.vue": "c75d35bd683938cf11e2a99351d0a6040f4dbbcc82e88bd09dd04ad9ca9172ee",
+        "frontend/src/style.css": "d991c83b90d7cff7cae57ae6443b9faacd5dda853228b20d19163dcfd81146a5"
+      },
+      "components": [
+        {
+          "name": "Sidebar",
+          "id": "12bc0a02-0ced-452c-8651-1cd6f733a2b3",
+          "sourcePath": "frontend/src/components/AppDesign/Sidebar.vue"
+        }
+      ],
+      "drafts": {
+        "365d02cb-d6ee-43a8-92a0-6465675c58b8": {
+          "title": "Current home reproduction",
+          "visualDirection": "Existing white home with charcoal face",
+          "currentVersion": 1
+        },
+        "ad611d33-6cc1-45b9-8ac1-f89791373fbd": {
+          "title": "A: Companion-first home",
+          "visualDirection": "White companion-first home with integrated input",
+          "parentDraftId": "365d02cb-d6ee-43a8-92a0-6465675c58b8",
+          "currentVersion": 1
+        },
+        "cf46bca2-0127-4211-a4ac-370e2140d9b9": {
+          "title": "B: Memory workspace",
+          "visualDirection": "Rounded white memory workspace with clear menu, search, add and delete confirmation",
+          "parentDraftId": "365d02cb-d6ee-43a8-92a0-6465675c58b8",
+          "currentVersion": 2
+        }
+      },
+      "updatedAt": "2026-11-29T22:16:37.097655+00:00",
+      "referenceIds": [
+        "a5e1d976-c2ab-4988-a72b-2c7eb256dade"
+      ]
+    }
+  }
+}
