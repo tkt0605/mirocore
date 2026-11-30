@@ -2,16 +2,33 @@
 import Expressive from '../components/Mirocore/Expressive.vue';
 import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const selected_mode = ref<string>('memory_get');
 
-const SelectedMode = (mode: string) => {
+const modes = [
+  { id: "memory_get", text: "聞く" },
+  { id: "memory_post", text: "覚える" },
+] 
+const selectMode = (mode: (typeof modes)[number]['id']) => {
     selected_mode.value = mode
     console.log("選択されたモード：", selected_mode.value)
 }
+
+const selected_mode = ref<typeof modes[number]['id']>('memory_get')
+
+const placeholder = computed(() => {
+  if (selected_mode.value === "memory_get"){
+    return "ここに聞きたいことを入力してください"
+  } else if (selected_mode.value === "memory_post"){
+    return "ここに覚えてほしいことを入力してください"
+  }
+  return undefined
+})
+
+
+
 const submitPrompt = (text: string) => {
     router.push({
         name: 'output',
