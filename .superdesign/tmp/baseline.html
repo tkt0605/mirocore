@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miroc Core - Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+    
+    :root {
+      --text: #6b6375;
+      --text-h: #08060d;
+      --bg: #fff;
+      --border: #e5e4e7;
+      --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      font: 18px/145% var(--sans);
+      letter-spacing: 0.18px;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Canvas animation styles */
+    .expressive {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    #expressive-canvas {
+      display: block;
+      width: 300px;
+      height: 150px;
+    }
+  </style>
+</head>
+<body>
+  <div class="flex w-full h-[100svh]" data-sd-id="1">
+    <!-- Sidebar Section -->
+    <aside class="relative flex-none w-[56px] h-full z-20 p-3" data-sd-id="2">
+      <button type="button" aria-label="メニューを開く" class="absolute z-10 text-[#6b6375]" data-sd-id="3">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" data-sd-id="4">
+          <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zM1.5 1a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5zM0 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm1 3v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2zm14-1V8a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2zM2 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0 4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"></path>
+        </svg>
+      </button>
+      <!-- Hidden sidebar content -->
+      <sd-component componentid="12bc0a02-0ced-452c-8651-1cd6f733a2b3" name="Sidebar" props="{&quot;isOpen&quot;:false}"></sd-component>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col items-center justify-center min-h-0" data-sd-id="5">
+      <section class="flex-1 w-full min-h-0 flex justify-center" data-sd-id="6">
+        <!-- Index View -->
+        <div class="flex flex-col items-center justify-center gap-4 box-border w-[min(100%,800px)] h-full py-8 px-6" data-sd-id="7">
+          <section class="w-full flex flex-col items-center gap-[25px]" data-sd-id="8">
+            <!-- Expressive Canvas -->
+            <div class="expressive w-full h-[36svh]" data-sd-id="9">
+              <canvas id="expressive-canvas" width="300" height="150" style="width: 300px; height: 150px;" data-sd-id="10"></canvas>
+            </div>
+
+            <!-- PromptBar -->
+            <form class="flex items-center gap-2 box-border w-full max-w-[512px] mx-auto py-2 px-3 bg-[#f0f0f0] border border-[#ccc]" data-sd-id="11">
+              <input type="text" placeholder="プロンプトを入力してください" class="flex-1 min-w-0 border-0 bg-transparent text-inherit focus:outline-none" data-sd-id="12">
+              <button type="button" aria-label="送信" class="grid place-items-center w-8 h-8 p-0 border-0 bg-transparent text-[#6b6375]" data-sd-id="13">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" data-sd-id="14">
+                  <path d="M15.854 5.146a.5.5 0 0 1 0 .708L13.707 8l2.147 2.146a.5.5 0 0 1-.708.708L13 8.707l-2.146 2.147a.5.5 0 0 1-.708-.708L12.293 8 10.146 5.854a.5.5 0 1 1 .708-.708L13 7.293l2.146-2.147a.5.5 0 0 1 .708 0z"></path>
+                </svg>
+              </button>
+            </form>
+          </section>
+
+          <!-- ModeSelecter -->
+          <div class="w-full" data-sd-id="15">
+            <ul class="flex justify-center gap-2 w-full m-0 p-0 list-none" data-sd-id="16">
+              <li data-sd-id="17">
+                <button type="button" aria-pressed="true" class="cursor-pointer py-[6px] px-3 border border-[#ccc] bg-[#f0f0f0] text-[#08060d]" data-sd-id="18">
+                  引き出す
+                </button>
+              </li>
+              <li data-sd-id="19">
+                <button type="button" aria-pressed="false" class="cursor-pointer py-[6px] px-3 border border-[#ccc] bg-[#fff] text-[#08060d]" data-sd-id="20">
+                  読み出す
+                </button>
+              </li>
+              <li data-sd-id="21">
+                <button type="button" aria-pressed="false" class="cursor-pointer py-[6px] px-3 border border-[#ccc] bg-[#fff] text-[#08060d]" data-sd-id="22">
+                  書き込む
+                </button>
+              </li>
+              <li data-sd-id="23">
+                <button type="button" aria-pressed="false" class="cursor-pointer py-[6px] px-3 border border-[#ccc] bg-[#fff] text-[#08060d]" data-sd-id="24">
+                  消去する
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Canvas Drawing Logic
+    const canvas = document.getElementById('expressive-canvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    
+    const baseWidth = 200;
+    const baseHeight = 100;
+    const width = 300;
+    const height = 150;
+    const scale = width / baseWidth;
+    
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    
+    const centerX = baseWidth / 2;
+    const centerY = baseHeight / 2;
+    let startTime = null;
+
+    function drawEyes(ctx, x, y, radius, distance, offset, element, openness) {
+      ctx.beginPath();
+      const radiusX = radius;
+      const radiusY = Math.max(1, radius * openness);
+      
+      if (element === "left") {
+        ctx.ellipse(x - distance, y + offset, radiusX, radiusY, 0, 0, Math.PI * 2);
+      } else {
+        ctx.ellipse(x + distance, y + offset, radiusX, radiusY, 0, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = '#232b2a';
+      ctx.fill();
+    }
+
+    function drawMouth(ctx, x, y, offsetY, curve, width) {
+      ctx.beginPath();
+      ctx.moveTo(x - width / 2, y + offsetY);
+      ctx.quadraticCurveTo(x, y + offsetY + curve, x + width / 2, y + offsetY);
+      ctx.strokeStyle = "#232b2a";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    function drawFace(ctx, centerX, centerY, openness) {
+      const eyeRadius = 16;
+      const eyeDistance = 55;
+      const eyeOffset = -25;
+      const mouthWidth = 40;
+      const mouthOffsetY = 20;
+      const mouthCurve = 18;
+
+      drawEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "left", openness);
+      drawEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "right", openness);
+      drawMouth(ctx, centerX, centerY, mouthOffsetY, mouthCurve, mouthWidth);
+    }
+
+    function calculateOpenness(timestamp) {
+      const blinkInterval = 4000;
+      const blinkDuration = 200;
+      const phase = timestamp % blinkInterval;
+      const blinkStart = blinkInterval - blinkDuration;
+
+      if (phase < blinkStart) {
+        return 1;
+      }
+      const progress = (phase - blinkStart) / blinkDuration;
+      return 1 - Math.sin(progress * Math.PI);
+    }
+
+    function animate(timestamp) {
+      if (startTime === null) {
+        startTime = timestamp;
+      }
+      const elapsed = timestamp - startTime;
+      
+      ctx.clearRect(0, 0, width, height);
+      const openness = calculateOpenness(elapsed);
+      drawFace(ctx, centerX, centerY, openness);
+      
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+
+</body></html>

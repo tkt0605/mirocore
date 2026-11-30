@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miroc Core - Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+    
+    :root {
+      --text: #6b6375;
+      --text-h: #08060d;
+      --bg: #fff;
+      --border: #e5e4e7;
+      --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      font: 16px/145% var(--sans);
+      letter-spacing: 0.18px;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+  </style>
+</head>
+<body>
+  <div class="flex w-full h-[100svh]">
+    <!-- Sidebar Section -->
+    <aside class="relative flex-none w-[56px] h-full z-20 p-3 border-r border-[#e5e4e7]">
+      <button type="button" aria-label="メニューを開く" class="absolute z-10 text-[#6b6375]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zM1.5 1a.5.5 0 0 0-.5.5v2a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-.5-.5zM0 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm1 3v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2zm14-1V8a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2zM2 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0 4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"></path>
+        </svg>
+      </button>
+      <sd-component componentid="12bc0a02-0ced-452c-8651-1cd6f733a2b3" name="Sidebar" props="{&quot;isOpen&quot;:false}"></sd-component>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-h-0 overflow-y-auto">
+      <div class="w-full max-w-[800px] mx-auto p-6 md:p-8 flex flex-col gap-8">
+        
+        <!-- Top Row -->
+        <header class="flex items-center gap-6">
+          <a href="#" id="home-link" class="text-[14px] text-[#6b6375] hover:underline whitespace-nowrap">← ホームへ戻る</a>
+          <div class="flex items-center gap-4">
+            <div class="w-[100px] h-[50px] flex justify-center">
+              <canvas id="expressive-canvas" width="100" height="50" class="w-[100px] h-[50px]"></canvas>
+            </div>
+            <h1 class="text-[24px] text-[#08060d] m-0 font-medium tracking-tight">記憶を見る</h1>
+          </div>
+        </header>
+
+        <!-- Search & Actions -->
+        <section class="flex flex-col gap-4">
+          <div class="flex flex-col md:flex-row gap-4">
+            <form class="flex-1 flex items-center gap-2 p-2 border border-[#ccc] bg-[#f0f0f0] min-h-[44px]">
+              <iconify-icon icon="lucide:search" class="text-[#6b6375] ml-2"></iconify-icon>
+              <input type="text" placeholder="例：好きな食べ物" class="flex-1 min-w-0 bg-transparent border-0 outline-none text-[16px] px-2 text-[#08060d]">
+              <button type="button" class="px-4 py-2 bg-[#fff] border border-[#ccc] text-[#08060d] text-[14px] min-h-[44px] hover:bg-[#fafafa]">検索</button>
+            </form>
+            <button type="button" class="px-6 py-2 bg-[#08060d] text-[#fff] text-[14px] min-h-[44px] whitespace-nowrap hover:bg-[#232b2a] transition-colors">覚えてもらう</button>
+          </div>
+          <div class="flex items-center gap-4 text-[14px] text-[#6b6375]">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-[#08060d]">
+              <span>フレーズ完全一致で検索</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Memory List -->
+        <section class="flex flex-col gap-4 mt-4">
+          <div class="flex justify-between items-end border-b border-[#e5e4e7] pb-3">
+            <h2 class="text-[14px] text-[#6b6375] m-0">デザインプレビュー・サンプル</h2>
+            <span class="text-[14px] text-[#6b6375]">検索結果: 3件</span>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <!-- Memory Entry 1 -->
+            <article class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 border border-[#e5e4e7] bg-[#fff]">
+              <p class="text-[16px] text-[#08060d] m-0 leading-relaxed">好きな食べ物はカレーライスです。</p>
+              <button type="button" class="text-[12px] px-4 py-2 border border-[#ccc] bg-[#fff] hover:bg-[#f0f0f0] text-[#08060d] whitespace-nowrap min-h-[44px] md:w-auto w-full">削除</button>
+            </article>
+            
+            <!-- Memory Entry 2 -->
+            <article class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 border border-[#e5e4e7] bg-[#fff]">
+              <p class="text-[16px] text-[#08060d] m-0 leading-relaxed">毎朝7時に起きています。</p>
+              <button type="button" class="text-[12px] px-4 py-2 border border-[#ccc] bg-[#fff] hover:bg-[#f0f0f0] text-[#08060d] whitespace-nowrap min-h-[44px] md:w-auto w-full">削除</button>
+            </article>
+
+            <!-- Memory Entry 3 (Delete Confirmation State) -->
+            <article class="flex flex-col gap-4 p-4 border border-[#08060d] bg-[#fafafa]">
+              <p class="text-[16px] text-[#6b6375] m-0 leading-relaxed line-through">猫を飼っています。名前はタマです。</p>
+              <div class="flex flex-col md:flex-row md:items-center gap-4 pt-4 border-t border-[#e5e4e7]">
+                <span class="text-[14px] text-[#08060d] font-medium flex-1">この記憶を削除しますか？</span>
+                <div class="flex gap-2 w-full md:w-auto">
+                  <button type="button" class="flex-1 md:flex-none text-[12px] px-4 py-2 border border-[#ccc] bg-[#fff] hover:bg-[#f0f0f0] text-[#08060d] min-h-[44px]">キャンセル</button>
+                  <button type="button" class="flex-1 md:flex-none text-[12px] px-4 py-2 bg-[#08060d] hover:bg-[#232b2a] text-[#fff] min-h-[44px]">削除する</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Canvas Drawing Logic for Compact Face
+    const canvas = document.getElementById('expressive-canvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    
+    const baseWidth = 200;
+    const baseHeight = 100;
+    const width = 100;
+    const height = 50;
+    const scale = width / baseWidth;
+    
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    
+    const centerX = baseWidth / 2;
+    const centerY = baseHeight / 2;
+    let startTime = null;
+
+    function drawEyes(ctx, x, y, radius, distance, offset, element, openness) {
+      ctx.beginPath();
+      const radiusX = radius;
+      const radiusY = Math.max(1, radius * openness);
+      
+      if (element === "left") {
+        ctx.ellipse(x - distance, y + offset, radiusX, radiusY, 0, 0, Math.PI * 2);
+      } else {
+        ctx.ellipse(x + distance, y + offset, radiusX, radiusY, 0, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = '#232b2a';
+      ctx.fill();
+    }
+
+    function drawMouth(ctx, x, y, offsetY, curve, width) {
+      ctx.beginPath();
+      ctx.moveTo(x - width / 2, y + offsetY);
+      ctx.quadraticCurveTo(x, y + offsetY + curve, x + width / 2, y + offsetY);
+      ctx.strokeStyle = "#232b2a";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    function drawFace(ctx, centerX, centerY, openness) {
+      const eyeRadius = 16;
+      const eyeDistance = 55;
+      const eyeOffset = -25;
+      const mouthWidth = 40;
+      const mouthOffsetY = 20;
+      const mouthCurve = 18;
+
+      drawEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "left", openness);
+      drawEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "right", openness);
+      drawMouth(ctx, centerX, centerY, mouthOffsetY, mouthCurve, mouthWidth);
+    }
+
+    function calculateOpenness(timestamp) {
+      const blinkInterval = 4000;
+      const blinkDuration = 200;
+      const phase = timestamp % blinkInterval;
+      const blinkStart = blinkInterval - blinkDuration;
+
+      if (phase < blinkStart) {
+        return 1;
+      }
+      const progress = (phase - blinkStart) / blinkDuration;
+      return 1 - Math.sin(progress * Math.PI);
+    }
+
+    function animate(timestamp) {
+      if (startTime === null) {
+        startTime = timestamp;
+      }
+      const elapsed = timestamp - startTime;
+      
+      ctx.clearRect(0, 0, width, height);
+      const openness = calculateOpenness(elapsed);
+      drawFace(ctx, centerX, centerY, openness);
+      
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body></html>
