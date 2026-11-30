@@ -2,16 +2,32 @@
 import { ref } from 'vue'
 const Prompttext = ref('')
 
+
+const props = defineProps<{
+    placeholder: string | undefined
+}>()
+
 const emit = defineEmits<{
     (e: "submit-prompt", text: string): void
 }>()
 
 const SubmitPrompt = (): void => {
-    const text = Prompttext.value
+    const text = Prompttext.value.trim()
     if (text === ""){
         return
     }
     emit("submit-prompt", text)
+}
+
+const onKeydown = (event: KeyboardEvent): void => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault()
+        SubmitPrompt()
+    } else if (event.key === "Escape") {
+        Prompttext.value = ""
+        event.preventDefault()
+    }
+    console.log(event.key)
 }
 
 </script>
