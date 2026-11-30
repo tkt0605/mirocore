@@ -20,14 +20,19 @@ onMounted(async () => {
         return;
     }
     try {
-        if(mode === "memory_get"){
+        // if(mode === "memory_get"){
+        //     await searchMemory(user, prompt)
+        // }else if (mode === "memory_read"){
+        //     await readMemory(user, prompt)
+        // }else if (mode === "memory_write"){
+        //     await writeMemory(user, prompt)
+        // }else if (mode === "memory_delete"){
+        //     await deleteMemory(user, prompt)
+        // }
+        if (mode==="memory_get"){
             await searchMemory(user, prompt)
-        }else if (mode === "memory_read"){
-            await readMemory(user, prompt)
-        }else if (mode === "memory_write"){
+        }else if (mode==="memory_post"){
             await writeMemory(user, prompt)
-        }else if (mode === "memory_delete"){
-            await deleteMemory(user, prompt)
         }
     } catch (error) {
         console.error("Error fetching memory search results:", error)
