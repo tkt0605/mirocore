@@ -3,6 +3,7 @@ import { ref } from 'vue';
 const modes = [
     { id: "memory_get", text: "聞く" },
     { id: "memory_post", text: "覚える" },
+    { id: "memory_read", text: "検索" },
 ]
 const selectedMode = ref<(typeof modes)[number]['id']>('memory_get')
 
