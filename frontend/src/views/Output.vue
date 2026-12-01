@@ -36,11 +36,10 @@ const heading = computed(() => {
 })
 
 const queryText = (value: unknown): string => {
-    if (typeof value !== 'string' ){
-        return value as string
-    }else {
-        return ''
+    if (typeof value === 'string') {
+        return value
     }
+    return ''
 }
 const asStrings = (value: unknown): string[] => {
     if(!Array.isArray(value)){
@@ -64,8 +63,9 @@ const requestMemory = async(
 ):Promise<Record<string, unknown>> => {
     try{
         const query = new URLSearchParams(params)
+        const requestUrl = `http://localhost:8000/api/memory/${path}?${query.toString()}`
         const response = await fetch(
-            `${import.meta.env.VITE_API_URL}/memory/${path}?${query.toString()}`,
+            requestUrl,
             {
                 method,
                 headers: {
@@ -74,17 +74,15 @@ const requestMemory = async(
                 body: body === undefined ? undefined : JSON.stringify(body)
             }
         )
-        let data: Record<string, unknown> = await response.json()
+        let data: Record<string, unknown>
         try {
             const parsed: unknown = await response.json()
-            if (typeof parsed === 'object' && parsed !== null) {
-                data = parsed as Record<string, unknown>
+            if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+                throw new Error("Invalid JSON response")
             }
+            data = parsed as Record<string, unknown>
         } catch (error) {
             throw new Error("Invalid JSON response")
-        }
-        if (!response.ok) {
-            throw new Error("記憶の操作に失敗しました。")
         }
         return data
     }catch(error){
@@ -175,6 +173,7 @@ const loadFromRoute = async(): Promise<void> => {
         requestId += 1
         results.value = []
         message.value = ''
+        status_mode.value = "memory_get"
         status.value = 'idle'
         pendingDelete.value = null
         return
@@ -313,7 +312,7 @@ const confirmDelete = async(): Promise<void> => {
         <h2>{{ heading }}</h2>
         <span v-if="status === 'idle'">{{ results.length }}件</span>
       </div>
-      <p v-if="results.length === 0 && status === 'idle'" class="empty-copy">
+      <p v-if="results.length === 0 && status === 'idle' && message === ''" class="empty-copy">
         探す言葉を入力してください。
       </p>
       <article
