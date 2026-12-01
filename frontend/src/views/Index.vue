@@ -23,6 +23,8 @@ const placeholder = computed(() => {
     return "ここに聞きたいことを入力してください"
   } else if (selected_mode.value === "memory_post"){
     return "ここに覚えてほしいことを入力してください"
+  }else if (selected_mode.value === "memory_read"){
+    return "ここに検索したいことを入力してください"
   }
   return undefined
 })
