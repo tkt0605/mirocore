@@ -21,13 +21,15 @@ const SubmitPrompt = (): void => {
 
 const onKeydown = (event: KeyboardEvent): void => {
     if (event.key === "Enter" && !event.shiftKey) {
+        if (event.isComposing) {
+            return
+        }
         event.preventDefault()
         SubmitPrompt()
     } else if (event.key === "Escape") {
         Prompttext.value = ""
         event.preventDefault()
     }
-    console.log(event.key)
 }
 
 </script>
