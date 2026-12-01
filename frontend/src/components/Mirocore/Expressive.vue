@@ -7,14 +7,14 @@ let startTime: number | null = null;
 
 const props = withDefaults(
   defineProps<{
-    faceSize?: number
+    faceSize?: number,
+    botStatus?: "idle" | "speaking" | "thinking" | "listening" | "error"
   }>(),
   {
-    faceSize: 200
+    faceSize: 200,
+    botStatus: "idle"
   }
 )
-
-const botStatus = ref<"idle" | "speaking" | "thinking" | "listening" | "offline" >("idle")
 
 onMounted(() => {
   const canvas =  expressiveCanvas.value
