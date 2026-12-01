@@ -10,7 +10,8 @@ const router = useRouter();
 const modes = [
   { id: "memory_get", text: "聞く" },
   { id: "memory_post", text: "覚える" },
-] 
+]
+const botStatus = ref<"idle" | "speaking" | "thinking" | "listening" | "error">("idle")
 const selectMode = (mode: (typeof modes)[number]['id']) => {
     selected_mode.value = mode
     console.log("選択されたモード：", selected_mode.value)
@@ -29,16 +30,29 @@ const placeholder = computed(() => {
   return undefined
 })
 
-
+// テキストエリアにカーソルがクリックしたら、botStatusをlisteningにする。
+const onTextareaClick = () => {
+  if(botStatus.value === "idle"){
+    console.log("デフォルト・botStatus:", botStatus.value)
+    botStatus.value = "listening"
+    console.log("クリック後・botStatus:", botStatus.value)
+  }
+}
 
 const submitPrompt = (text: string) => {
+  setTimeout(() => {
+    botStatus.value = "thinking"
+    console.log("submitPrompt実行・botStatus:", botStatus.value)
     router.push({
         name: 'output',
         query: {
             mode: selected_mode.value,
             prompt: text,
+            status: botStatus.value === "thinking" ? "thinking" : "idle"
         }
     })
+  }, 1500)
+
 }
 
 </script>
@@ -54,7 +68,7 @@ const submitPrompt = (text: string) => {
     </section>
     <div class="composer-block">
       <ModeSlecter @submit-mode="selectMode" />
-      <PromptBar :placeholder="placeholder" @submit-prompt="submitPrompt" />
+      <PromptBar :placeholder="placeholder" @submit-prompt="submitPrompt" @click="onTextareaClick" :bot-status="botStatus"/>
     </div>
   </div>
 </template>

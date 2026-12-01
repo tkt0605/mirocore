@@ -2,9 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Expressive from '../components/Mirocore/Expressive.vue';
-import PromptBar from '../components/Mirocore/PromptBar.vue';
-import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
-
 
 
 type BotStatus = "idle" | "listening" | "thinking" | "speaking" | "error";
@@ -18,6 +15,15 @@ const exactMatch = ref<boolean>(false)
 const results = ref<string[]>([])
 const message = ref<string>("")
 const status = ref<BotStatus>('idle')
+const modeFromQueryStatus = (value: unknown): BotStatus => {
+    if (value === 'thinking' || value === 'listening'){
+        value = 'speaking'
+        console.log("modeFromQueryStatus・botStatus:", value)
+        return value as BotStatus
+    }
+    return "idle" as BotStatus
+}
+const botStatus = ref<BotStatus>(modeFromQueryStatus(route.query.status))
 const status_mode = ref<MemoryMode>("memory_get")
 const pendingDelete = ref<string | null>(null)
 let requestId = 0
@@ -279,7 +285,7 @@ const confirmDelete = async(): Promise<void> => {
     <header class="workspace-header">
       <RouterLink class="back-link" :to="{ name: 'index' }">← ホームへ戻る</RouterLink>
       <div class="face-center">
-        <Expressive :face-size="100" />
+        <Expressive :face-size="100" :bot-status="botStatus" />
         <h1>記憶を見る</h1>
       </div>
     </header>
