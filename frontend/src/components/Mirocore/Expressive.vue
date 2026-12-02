@@ -5,6 +5,7 @@ const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
 let startTime: number | null = null;
 type BotStatus = "idle" | "speaking" | "thinking" | "listening" | "error"
+
 const props = withDefaults(
   defineProps<{
     faceSize?: number,
@@ -15,6 +16,9 @@ const props = withDefaults(
     botStatus: "idle"
   }
 )
+const emit = defineEmits<{
+  (e: "bot-status-animation", status: BotStatus): void
+}>()
 
 onMounted(() => {
   const canvas =  expressiveCanvas.value
