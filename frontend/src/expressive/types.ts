@@ -1,0 +1,1 @@
+export type BotStatus = "idle" | "speaking" | "thinking" | "listening" | "error"
