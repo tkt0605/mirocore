@@ -46,17 +46,10 @@ const onPromptBlur = (event: FocusEvent): void=>{
   }
 }
 
-const setTimeoutChangeStatus = (nowStatus: "idle" | "speaking" | "thinking" | "listening" | "error"): void => {
-  if(botStatus.value !== nowStatus && nowStatus === "listening"){
-    botStatus.value = "thinking"
-  }
-}
 
 const submitPrompt = (text: string) => {
-  setTimeoutChangeStatus("listening")
   botStatus.value = "thinking"
   setTimeout(() => {
-    setTimeoutChangeStatus("idle")
     router.push({
         name: 'output',
         query: {
