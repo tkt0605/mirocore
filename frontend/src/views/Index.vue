@@ -30,12 +30,19 @@ const placeholder = computed(() => {
   return undefined
 })
 
-// テキストエリアにカーソルがクリックしたら、botStatusをlisteningにする。
-const onTextareaClick = () => {
+const onPromptFocus = ():void => {
   if(botStatus.value === "idle"){
-    console.log("デフォルト・botStatus:", botStatus.value)
     botStatus.value = "listening"
-    console.log("クリック後・botStatus:", botStatus.value)
+  }
+}
+const onPromptBlur = (event: FocusEvent): void=>{
+  const form = event.currentTarget;
+  const next = event.relatedTarget;
+  if ( form instanceof HTMLFormElement && next instanceof Node && form.contains(next) ){
+    return;
+  }
+  if (botStatus.value === "listening"){
+    botStatus.value = "idle"
   }
 }
 
@@ -60,7 +67,7 @@ const submitPrompt = (text: string) => {
 <template>
   <div class="home">
     <section class="face-block">
-      <Expressive :face-size="240" />
+      <Expressive :face-size="240" :bot-status="botStatus"/>
       <div class="greeting">
         <h1>今日は、何を覚えておこう？</h1>
         <p>あなたの記憶を大切に保管します。</p>
@@ -68,7 +75,12 @@ const submitPrompt = (text: string) => {
     </section>
     <div class="composer-block">
       <ModeSlecter @submit-mode="selectMode" />
-      <PromptBar :placeholder="placeholder" @submit-prompt="submitPrompt" @click="onTextareaClick" :bot-status="botStatus"/>
+      <PromptBar 
+        :placeholder="placeholder"
+        @focusin="onPromptFocus"
+        @focusout="onPromptBlur"
+        @submit-prompt="submitPrompt"
+      />
     </div>
   </div>
 </template>
