@@ -7,25 +7,6 @@ import Expressive from '../components/Mirocore/Expressive.vue';
 type BotStatus = "idle" | "listening" | "thinking" | "speaking" | "error";
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
-const emit = defineEmits<{
-  (e: 'botStatusChange', status: BotStatus): void
-}>()
-
-const props = withDefaults(
-  defineProps<{
-    botStatus?: BotStatus
-  }>(),
-  {
-    botStatus: "idle"
-  }
-)
-
-onMounted(() => {
-  if (props.botStatus === "idle"){
-    emit('botStatusChange', 'listening')
-  }
-})
-
 const route = useRoute()
 const router = useRouter()
 const user_name = "takato"
