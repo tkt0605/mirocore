@@ -20,6 +20,8 @@ const emit = defineEmits<{
   (e: "bot-status-animation", status: BotStatus): void
 }>()
 
+const currentBotStatus = ref<BotStatus>(props.botStatus)
+
 onMounted(() => {
   const canvas =  expressiveCanvas.value
   if (!canvas) return
