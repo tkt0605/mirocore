@@ -46,20 +46,20 @@ const onPromptBlur = (event: FocusEvent): void=>{
   }
 }
 
+const setTimeoutChangeStatus = (): void => {
+  
+}
+
 const submitPrompt = (text: string) => {
   setTimeout(() => {
-    botStatus.value = "thinking"
-    console.log("submitPrompt実行・botStatus:", botStatus.value)
     router.push({
         name: 'output',
         query: {
             mode: selected_mode.value,
             prompt: text,
-            status: botStatus.value === "thinking" ? "thinking" : "idle"
         }
     })
   }, 1500)
-
 }
 
 </script>
