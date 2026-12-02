@@ -34,14 +34,22 @@ const exactMatch = ref<boolean>(false)
 const results = ref<string[]>([])
 const message = ref<string>("")
 const status = ref<BotStatus>('idle')
+
 const modeFromQueryStatus = (value: unknown): BotStatus => {
-    if (value === 'thinking' || value === 'listening'){
-        value = 'speaking'
-        console.log("modeFromQueryStatus・botStatus:", value)
-        return value as BotStatus
-    }
-    return "idle" as BotStatus
+  if (
+    value === 'idle' ||
+    value === 'thinking' ||
+    value === 'listening' ||
+    value === 'speaking' ||
+    value === 'error'
+  ){
+    return value
+  }
+  return "idle"
 }
+
+
+
 const botStatus = ref<BotStatus>(modeFromQueryStatus(route.query.status))
 const status_mode = ref<MemoryMode>("memory_get")
 const pendingDelete = ref<string | null>(null)
@@ -172,7 +180,8 @@ const runRequest = async(
             results.value = asStrings(data.results)
             message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
         }
-        status.value = 'thinking'
+        status.value = 'speaking'
+        botStatus.value = "speaking"
     } catch (error) {
         if (current !== requestId){
             return
@@ -184,6 +193,7 @@ const runRequest = async(
     } finally {
         if (current === requestId){
             status.value = 'idle'
+            // botStatus.value = "idle"
         }
     }
 }
@@ -307,7 +317,6 @@ const confirmDelete = async(): Promise<void> => {
         <Expressive
          :face-size="100"
          :bot-status="botStatus"
-         @bot-status-change="emit('botStatusChange', $event)"
         />
         <h1>記憶を見る</h1>
       </div>
