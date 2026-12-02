@@ -7,6 +7,25 @@ import Expressive from '../components/Mirocore/Expressive.vue';
 type BotStatus = "idle" | "listening" | "thinking" | "speaking" | "error";
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
+const emit = defineEmits<{
+  (e: 'botStatusChange', status: BotStatus): void
+}>()
+
+const props = withDefaults(
+  defineProps<{
+    botStatus?: BotStatus
+  }>(),
+  {
+    botStatus: "idle"
+  }
+)
+
+onMounted(() => {
+  if (props.botStatus === "idle"){
+    emit('botStatusChange', 'listening')
+  }
+})
+
 const route = useRoute()
 const router = useRouter()
 const user_name = "takato"
@@ -285,7 +304,11 @@ const confirmDelete = async(): Promise<void> => {
     <header class="workspace-header">
       <RouterLink class="back-link" :to="{ name: 'index' }">← ホームへ戻る</RouterLink>
       <div class="face-center">
-        <Expressive :face-size="100" :bot-status="botStatus" />
+        <Expressive
+         :face-size="100"
+         :bot-status="botStatus"
+         @bot-status-change="emit('botStatusChange', $event)"
+        />
         <h1>記憶を見る</h1>
       </div>
     </header>
