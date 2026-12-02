@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
 let startTime: number | null = null;
-
+type BotStatus = "idle" | "speaking" | "thinking" | "listening" | "error"
 const props = withDefaults(
   defineProps<{
     faceSize?: number,
-    botStatus?: "idle" | "speaking" | "thinking" | "listening" | "error"
+    botStatus?: BotStatus
   }>(),
   {
     faceSize: 200,
@@ -165,6 +165,7 @@ onUnmounted(() => {
           ref="expressiveCanvas"
         >
         </canvas>
+        <p>{{ botStatus }}</p>
     </div>
 </template>
 
