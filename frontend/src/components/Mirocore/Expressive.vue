@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { drawIdleFace } from "../../expressive/idle";
+import { drawListeningFace } from "../../expressive/listening";
 
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
@@ -27,25 +28,33 @@ onMounted(() => {
   if (!canvas) return
   const dpr = window.devicePixelRatio || 1
 
-  const baseWidth = 200
-  const baseHeight = 100
-  const width = props.faceSize
-  const height = width / 2
-  const scale = width / baseWidth
+  const baseWidth = 320
+  const baseHeight = 140
+
+  const scale = props.faceSize / 200
+
+  // const width = props.faceSize
+  // const height = width / 2
+  
+  const width = baseWidth * scale
+  const height = baseHeight * scale
 
   canvas.width = Math.round(width * dpr)
   canvas.height = Math.round(height * dpr)
-
-  canvas.style.height = `${height}px`
+  
   canvas.style.width = `${width}px`
+  canvas.style.height = `${height}px`
+
 
   const centerX = baseWidth / 2
   const centerY = baseHeight / 2
+
   const ctx =canvas.getContext('2d')
   if(!ctx) return
 
   // ctx.scale(dpr, dpr)
   ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0)
+
   // drawFace(ctx, centerX, centerY, 1)
   animationFrameId = requestAnimationFrame((timestamp) => {
     MirocFaceAnimation(timestamp, ctx, centerX, centerY, baseWidth, baseHeight)
@@ -60,12 +69,18 @@ function MirocFaceAnimation(
   width: number,
   height: number,
 ): void{
+
+  const currentStatus = props.botStatus
   if(startTime === null){
     startTime = timestamp
   }
   const elapsed = timestamp - startTime
   ctx.clearRect(0, 0, width, height)
-  drawIdleFace(ctx, centerX, centerY, elapsed)
+  if(currentStatus === "idle"){
+    drawIdleFace(ctx, centerX, centerY, elapsed)
+  }else if(currentStatus === "listening"){
+    drawListeningFace(ctx, centerX, centerY, elapsed)
+  }
   animationFrameId = requestAnimationFrame((timestamp) =>{
     MirocFaceAnimation(timestamp, ctx, centerX, centerY, width, height)
   })
@@ -85,7 +100,9 @@ onUnmounted(() => {
           ref="expressiveCanvas"
         >
         </canvas>
-        <p>{{ botStatus }}</p>
+    </div>
+    <div>
+      <p>{{ botStatus }}</p>
     </div>
 </template>
 
