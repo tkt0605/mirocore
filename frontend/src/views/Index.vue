@@ -73,13 +73,13 @@ const submitPrompt = (text: string) => {
       </div>
     </section>
     <div class="composer-block">
-      <ModeSlecter @submit-mode="selectMode" />
       <PromptBar 
-        :placeholder="placeholder"
-        @focusin="onPromptFocus"
-        @focusout="onPromptBlur"
-        @submit-prompt="submitPrompt"
+      :placeholder="placeholder"
+      @focusin="onPromptFocus"
+      @focusout="onPromptBlur"
+      @submit-prompt="submitPrompt"
       />
+      <ModeSlecter @submit-mode="selectMode" />
     </div>
   </div>
 </template>
@@ -90,7 +90,7 @@ const submitPrompt = (text: string) => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 16px;
   box-sizing: border-box;
   width: min(100%, 680px);
   height: 100%;
@@ -106,11 +106,11 @@ const submitPrompt = (text: string) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
 }
 
 .greeting {
-  text-align: center;
+  text-align: center; 
 }
 
 .greeting h1 {
