@@ -1,4 +1,4 @@
-import { drawEyes, drawMouth, drawMoveMouth } from "./face";
+import { drawEyes, drawMoveMouth } from "./face";
 
 // 目の開閉を計算する関数
 function calculateOpenness(elapsed: number):  number{
@@ -19,14 +19,14 @@ function calculateOpenness(elapsed: number):  number{
 
     // 口の動きを計算する関数
 function calculateMouthShift(elapsed: number): number{
-    const moveInterval = 1200
-    const maxMove = 12
+    const shiftInterval = 600
+    // const maxShift = 12
 
-    const phase = elapsed % moveInterval
-    const progress = phase / moveInterval
-    const angle = progress * Math.PI * 2
-    
-    return maxMove * Math.sin(angle)
+    const phase = (elapsed % shiftInterval) / shiftInterval
+    const angle = phase * Math.PI * 2
+
+    // return maxShift * Math.sin(angle)
+    return (1 - Math.cos(angle)) / 2
 }
 
 // 話す顔を描画する関数
@@ -43,6 +43,5 @@ export function drawSpeakingFace(
 
     drawEyes(ctx, centerX, centerY, 16, 55, -25, "left", openness)
     drawEyes(ctx, centerX, centerY, 16, 55, -25, "right", openness)
-    drawMoveMouth(ctx, centerX, centerY, 20, 0, 40, openness)
-
+    drawMoveMouth(ctx, centerX, centerY, 20, 18, 40, mouthShift)
 }
