@@ -1,19 +1,19 @@
 <!-- サイドバーのコンポーネント -->
 <script setup lang="ts">
-const props = defineProps<{
-  isOpen: boolean
-}>()
+// const props = defineProps<{
+//   isOpen: boolean
+// }>()
 
-const emit = defineEmits<{
-    (e: 'toggle-sidebar'): void
-}>()
+// const emit = defineEmits<{
+//     (e: 'toggle-sidebar'): void
+// }>()
 
 
 
 </script>
 
 <template>
-    <aside class="sidebar" v-if="isOpen">
+    <aside class="sidebar">
         <nav aria-label="メイン固定メニュー">
         </nav>
         <nav aria-label="サブ動的に変化するメニュー">
