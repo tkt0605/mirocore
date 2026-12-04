@@ -19,7 +19,7 @@ function calculateOpenness(elapsed: number):  number{
 
     // 口の動きを計算する関数
 function calculateMouthShift(elapsed: number): number{
-    const shiftInterval = 600
+    const shiftInterval = 400
     // const maxShift = 12
 
     const phase = (elapsed % shiftInterval) / shiftInterval
