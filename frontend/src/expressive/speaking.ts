@@ -39,7 +39,6 @@ export function drawSpeakingFace(
     const openness = calculateOpenness(elapsed)
     const mouthShift = calculateMouthShift(elapsed)
 
-    console.log("Speaking:", openness, mouthShift)
 
     drawEyes(ctx, centerX, centerY, 16, 55, -25, "left", openness)
     drawEyes(ctx, centerX, centerY, 16, 55, -25, "right", openness)

@@ -35,7 +35,6 @@ export function drawThinkingFace(
     const openness = calculateOpenness(elapsed)
     const eyeShift = calculateEyeShift(elapsed)
     
-    console.log("Thinking:", openness, eyeShift)
 
     // drawFace(ctx, centerX, centerY, openness, 16, 55, -25, 40, 20, 18)
     drawEyes(ctx, centerX + eyeShift, centerY, 16, 55, -25, "left", openness)
