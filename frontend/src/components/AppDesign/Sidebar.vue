@@ -9,12 +9,14 @@ const emit = defineEmits<{
 }>()
 
 
+
 </script>
 
 <template>
     <aside class="sidebar" v-if="isOpen">
-        <nav aria-label="メインメニュー">
-            <h3>メインメニュー</h3>
+        <nav aria-label="メイン固定メニュー">
+        </nav>
+        <nav aria-label="サブ動的に変化するメニュー">
         </nav>
     </aside>
 </template>
@@ -27,7 +29,7 @@ const emit = defineEmits<{
   box-sizing: border-box;
   width: 240px;
   height: 100%;
-  padding: 56px 16px 16px;
+  padding: 54px 16px 16px;
   border-right: 1px solid var(--border);
   background: var(--bg);
 }
@@ -36,8 +38,6 @@ nav {
   flex-direction: column;
   gap: 12px;
 }
-h2 {
-  margin: 0;
-  font-size: 16px;
-}
+
+
 </style>
