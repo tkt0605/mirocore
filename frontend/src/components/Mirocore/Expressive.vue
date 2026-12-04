@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { drawIdleFace } from "../../expressive/idle";
 import { drawListeningFace } from "../../expressive/listening";
 import { drawThinkingFace } from "../../expressive/thinking";
+import { drawSpeakingFace } from "../../expressive/speaking";
 
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
@@ -83,6 +84,8 @@ function MirocFaceAnimation(
     drawListeningFace(ctx, centerX, centerY, elapsed)
   }else if(currentStatus === "thinking"){
     drawThinkingFace(ctx, centerX, centerY, elapsed)
+  }else if (currentStatus === "speaking") {
+    drawSpeakingFace(ctx, centerX, centerY, elapsed)
   }
   animationFrameId = requestAnimationFrame((timestamp) =>{
     MirocFaceAnimation(timestamp, ctx, centerX, centerY, width, height)
