@@ -12,6 +12,8 @@ type Memories = {
   id: string
   title: string
 }
+// const chats = ref<Chats[]>([])
+// const memories = ref<Memories[]>([])
 
 const chats = ref<Chats[]>(
   Array.from({ length: 30 }, (_, index) => ({
@@ -19,9 +21,6 @@ const chats = ref<Chats[]>(
     title: `会話履歴 ${index + 1}`
   }))
 )
-
-// const chats = ref<Chats[]>([])
-
 const memories = ref<Memories[]>(
   Array.from({ length: 30 }, (_, index) => ({
     id: String(index + 1),
@@ -29,7 +28,6 @@ const memories = ref<Memories[]>(
   }))
 )
 
-// const memories = ref<Memories[]>([])
 
 </script>
 
