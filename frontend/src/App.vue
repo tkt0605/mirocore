@@ -87,15 +87,22 @@ const toggleSidebar = () => {
   align-items: center;
   gap: 8px;
   height: 44px;
-  width: 44px;
+  width: 100%;
   padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.sidebar-header .sidebar-button {
+  position: static;
 }
 
 .sidebar-title {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 16px;
+  color: var(--text-h);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .sidebar-button{
