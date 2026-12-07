@@ -4,11 +4,11 @@ import { drawIdleFace } from "../../expressive/idle";
 import { drawListeningFace } from "../../expressive/listening";
 import { drawThinkingFace } from "../../expressive/thinking";
 import { drawSpeakingFace } from "../../expressive/speaking";
+import type { BotStatus } from '../../expressive/types';
 
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
 let startTime: number | null = null;
-type BotStatus = "idle" | "speaking" | "thinking" | "listening" | "error"
 
 const props = withDefaults(
   defineProps<{
