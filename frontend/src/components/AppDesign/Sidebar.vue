@@ -3,28 +3,29 @@
 import { RouterLink } from 'vue-router'
 import { ref } from 'vue'
 
-interface Chats {
-  id: string
-  title: string
-}
-interface Memories {
+type Chats = {
   id: string
   title: string
 }
 
-const chats = ref<Chats[]>([])
-const memories = ref<Memories[]>([])
+type Memories = {
+  id: string
+  title: string
+}
 
-// const props = defineProps<{
-//   isOpen: boolean
-// }>()
+const chats = ref<Chats[]>(
+  Array.from({ length: 30 }, (_, index) => ({
+    id: String(index + 1),
+    title: `会話履歴 ${index + 1}`
+  }))
+)
 
-// const emit = defineEmits<{
-//     (e: 'toggle-sidebar'): void
-// }>()
-
-
-
+const memories = ref<Memories[]>(
+  Array.from({ length: 30 }, (_, index) => ({
+    id: String(index + 1),
+    title: `記憶データ ${index + 1}`
+  }))
+)
 </script>
 
 <template>
@@ -67,7 +68,7 @@ const memories = ref<Memories[]>([])
             </svg>
             <span>記憶を見る</span>
           </RouterLink>
-          <button class="sidebar-search-memory">
+          <button type="button" class="sidebar-link sidebar-search-memory">
             <svg xmlns="http://www.w3.org/2000/svg"
               width="20" height="20"
               viewBox="0 0 24 24"
@@ -85,7 +86,7 @@ const memories = ref<Memories[]>([])
         </nav>
         <!-- 会話履歴 -->
         <section class="sidebar-chat-history">
-          <span class="sidebar-chat-history-index">
+          <h2 class="sidebar-section-index">
             <svg xmlns="http://www.w3.org/2000/svg"
               width="20" height="20"
               viewBox="0 0 24 24"
@@ -98,9 +99,9 @@ const memories = ref<Memories[]>([])
               <path d="M16 3H5a2 2 0 0 0-2 2v12l4-4h9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"/>
               <path d="M21 8v13l-4-4h-7"/>
             </svg>
-            <p class="sidebar-chat-history-title">会話履歴</p>
-          </span>
-          <ul>
+            <span class="sidebar-section-title">会話履歴</span>
+          </h2>
+          <ul class="sideber-section-list">
             <li v-for="chat in chats" :key="chat.id" class="sidebar-chat-history-item">
               <RouterLink :to="`/c/${chat.id}`" class="sidebar-link">{{ chat.title }}</RouterLink>
             </li>
@@ -108,7 +109,7 @@ const memories = ref<Memories[]>([])
         </section>
         <!-- 記憶 -->
         <section class="sidebar-memory">
-          <span class="sidebar-memory-index">
+          <h2 class="sidebar-section-index">
             <svg xmlns="http://www.w3.org/2000/svg"
               width="20" height="20"
               viewBox="0 0 24 24"
@@ -123,9 +124,9 @@ const memories = ref<Memories[]>([])
                 <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
                 <path d="M3 12a9 3 0 0 0 18 0"/>
             </svg>
-            <p class="sidebar-memory-index-title">記憶一覧</p>
-          </span>
-          <ul>
+            <span class="sidebar-section-title">記憶一覧</span>
+          </h2>
+          <ul class="sideber-section-list">
             <li v-for="memory in memories" :key="memory.id" class="sidebar-memory-item">
               <RouterLink :to="`/m/${memory.id}`" class="sidebar-link">{{ memory.title }}</RouterLink>
             </li>
@@ -138,6 +139,9 @@ const memories = ref<Memories[]>([])
 .sidebar {
   box-sizing: border-box;
   padding: 4px 8px 8px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 nav {
   display: flex;
@@ -147,12 +151,13 @@ nav {
 
 .sidebar-fixed-menu {
 
+
 }
 .sidebar-chat-history {
 
 }
 .sidebar-memory {
-  
+
 }
 .sidebar-link{
   padding: 4px 8px;
@@ -169,33 +174,13 @@ nav {
 }
 
 .sidebar-search-memory {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background-color: transparent;
-  border: none;
-  padding: 4px 8px;
-  cursor: pointer;
-  font-size: 16px;
-  color: #000;
   text-align: left;
-  border-radius: 8px;
+  background-color: transparent;
+  cursor: pointer;
+  border: none;
 }
-.sidebar-search-memory:hover {
-  background-color: #f0f0f0;
-}
-.sidebar-chat-history-index {
-  margin: 8px 0 0 0;
-  padding: 4px 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.sidebar-chat-history-title {
-  font-size: 14px;
-  font-weight: 500;
-}
-.sidebar-memory-index {
+
+.sidebar-section-index {
   margin: 8px 0 0 0;
   padding: 4px 8px;
   display: flex;
@@ -203,15 +188,18 @@ nav {
   gap: 8px;
 
 }
-.sidebar-memory-index-title{
+.sidebar-section-title{
   font-size: 14px;
   font-weight: 500;
 }
+.sideber-section-list {
+  list-style: none;
+  padding-left: 16px;
+  margin: 0;
+}
 .sidebar-chat-history-item {
-  padding: 4px 8px;
 
 }
 .sidebar-memory-item {
-  padding: 4px 8px;
 }
 </style>  
