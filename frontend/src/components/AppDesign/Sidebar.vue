@@ -35,7 +35,7 @@ import { RouterLink } from 'vue-router'
 <style scoped>
 .sidebar {
   box-sizing: border-box;
-  padding: 54px 16px 16px;
+  padding: 16px 16px 16px;
 }
 nav {
   display: flex;
