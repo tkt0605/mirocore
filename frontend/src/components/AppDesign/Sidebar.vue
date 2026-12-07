@@ -20,12 +20,17 @@ const chats = ref<Chats[]>(
   }))
 )
 
+// const chats = ref<Chats[]>([])
+
 const memories = ref<Memories[]>(
   Array.from({ length: 30 }, (_, index) => ({
     id: String(index + 1),
     title: `記憶データ ${index + 1}`
   }))
 )
+
+// const memories = ref<Memories[]>([])
+
 </script>
 
 <template>
@@ -84,54 +89,58 @@ const memories = ref<Memories[]>(
             <span>記憶を検索</span>
           </button>
         </nav>
-        <!-- 会話履歴 -->
-        <section class="sidebar-chat-history">
-          <h2 class="sidebar-section-index">
-            <svg xmlns="http://www.w3.org/2000/svg"
-              width="20" height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true">
-              <path d="M16 3H5a2 2 0 0 0-2 2v12l4-4h9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"/>
-              <path d="M21 8v13l-4-4h-7"/>
-            </svg>
-            <span class="sidebar-section-title">会話履歴</span>
-          </h2>
-          <ul class="sideber-section-list">
-            <li v-for="chat in chats" :key="chat.id" class="sidebar-chat-history-item">
-              <RouterLink :to="`/c/${chat.id}`" class="sidebar-link">{{ chat.title }}</RouterLink>
-            </li>
-          </ul>
-        </section>
-        <!-- 記憶 -->
-        <section class="sidebar-memory">
-          <h2 class="sidebar-section-index">
-            <svg xmlns="http://www.w3.org/2000/svg"
-              width="20" height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              class="sidebar-icon">
-                <ellipse cx="12" cy="5" rx="9" ry="3"/>
-                <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
-                <path d="M3 12a9 3 0 0 0 18 0"/>
-            </svg>
-            <span class="sidebar-section-title">記憶一覧</span>
-          </h2>
-          <ul class="sideber-section-list">
-            <li v-for="memory in memories" :key="memory.id" class="sidebar-memory-item">
-              <RouterLink :to="`/m/${memory.id}`" class="sidebar-link">{{ memory.title }}</RouterLink>
-            </li>
-          </ul>
-        </section>
+        <div class="sidebar-scrollable-section">
+          <!-- 会話履歴 -->
+          <section class="sidebar-chat-history">
+            <h2 class="sidebar-section-index">
+              <svg xmlns="http://www.w3.org/2000/svg"
+                width="20" height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                  <path d="M16 3H5a2 2 0 0 0-2 2v12l4-4h9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z"/>
+                  <path d="M21 8v13l-4-4h-7"/>
+              </svg>
+              <span class="sidebar-section-title">会話履歴</span>
+            </h2>
+            <ul class="sideber-section-list"v-if="chats.length > 0">
+              <li v-for="chat in chats" :key="chat.id" class="sidebar-chat-history-item">
+                <RouterLink :to="`/c/${chat.id}`" class="sidebar-link">{{ chat.title }}</RouterLink>
+              </li>
+            </ul>
+            <p v-else class="sidebar-section-empty">会話履歴がありません。</p>
+          </section>
+          <!-- 記憶 -->
+          <section class="sidebar-memory">
+            <h2 class="sidebar-section-index">
+              <svg xmlns="http://www.w3.org/2000/svg"
+                width="20" height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="sidebar-icon">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                  <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+                  <path d="M3 12a9 3 0 0 0 18 0"/>
+              </svg>
+              <span class="sidebar-section-title">記憶一覧</span>
+            </h2>
+            <ul class="sideber-section-list" v-if="memories.length > 0">
+              <li v-for="memory in memories" :key="memory.id" class="sidebar-memory-item">
+                <RouterLink :to="`/m/${memory.id}`" class="sidebar-link">{{ memory.title }}</RouterLink>
+              </li>
+            </ul>
+            <p v-else class="sidebar-section-empty">記憶データがありません。</p>
+          </section>
+        </div>
     </div>
 </template>
 
@@ -139,21 +148,32 @@ const memories = ref<Memories[]>(
 .sidebar {
   box-sizing: border-box;
   padding: 4px 8px 8px;
-  overflow-y: auto;
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-nav {
+/* nav {
   display: flex;
   flex-direction: column;
   gap: 4px;
+} */
+
+.sidebar-scrollable-section {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  min-height: 0;
 }
 
 .sidebar-fixed-menu {
-
-
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
 }
 .sidebar-chat-history {
+
 
 }
 .sidebar-memory {
@@ -196,6 +216,12 @@ nav {
   list-style: none;
   padding-left: 16px;
   margin: 0;
+}
+.sidebar-section-empty{
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+  padding: 8px 0;
 }
 .sidebar-chat-history-item {
 
