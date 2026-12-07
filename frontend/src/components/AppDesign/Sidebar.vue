@@ -14,7 +14,7 @@ import { RouterLink } from 'vue-router'
 </script>
 
 <template>
-    <aside class="sidebar">
+    <div class="sidebar">
         <nav aria-label="メイン固定メニュー">
           <RouterLink to="/" class="sidebar-fixed-menu">新規会話</RouterLink>
           <RouterLink to="/output" class="sidebar-fixed-menu">記憶を見る</RouterLink>
@@ -29,20 +29,13 @@ import { RouterLink } from 'vue-router'
           <RouterLink to="/output" class="sidebar-link">第4番の記憶</RouterLink>
           <RouterLink to="/output" class="sidebar-link">第5番の記憶</RouterLink>
         </nav>
-    </aside>
+    </div>
 </template>
 
 <style scoped>
 .sidebar {
-  position: relative;
-  top: 0;
-  left: 0;
   box-sizing: border-box;
-  width: 240px;
-  height: 100%;
   padding: 54px 16px 16px;
-  border-right: 1px solid var(--border);
-  background: var(--bg);
 }
 nav {
   display: flex;
