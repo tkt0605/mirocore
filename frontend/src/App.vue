@@ -78,7 +78,7 @@ const toggleSidebar = () => {
 }
 .sidebar-section.is-open{
   width: 240px;
-  background: #f0f0f0;
+  background: rgba(250, 250, 252, 0.8);
   border-right: 1px solid var(--border);
 }
 
