@@ -4,6 +4,8 @@ import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import type { BotStatus } from '../expressive/types';
+
 
 const router = useRouter();
 
@@ -11,7 +13,7 @@ const modes = [
   { id: "memory_get", text: "聞く" },
   { id: "memory_post", text: "覚える" },
 ]
-const botStatus = ref<"idle" | "speaking" | "thinking" | "listening" | "error">("idle")
+const botStatus = ref<BotStatus>("idle")
 const selectMode = (mode: (typeof modes)[number]['id']) => {
     selected_mode.value = mode
     console.log("選択されたモード：", selected_mode.value)
