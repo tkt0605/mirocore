@@ -20,13 +20,24 @@ function calculateOpenness(elapsed: number):  number{
     // 口の動きを計算する関数
 function calculateMouthShift(elapsed: number): number{
     const shiftInterval = 400
-    // const maxShift = 12
 
     const phase = (elapsed % shiftInterval) / shiftInterval
     const angle = phase * Math.PI * 2
 
-    // return maxShift * Math.sin(angle)
     return (1 - Math.cos(angle)) / 2
+
+    // const mouthInterval = 800
+    // const mouthDuration = 400
+
+    // const phase = elapsed % mouthInterval
+    // if(phase >= mouthDuration) {
+    //     return 0
+    // }
+
+    // const progress = (phase) / mouthDuration
+    // const angle = progress * Math.PI * 2
+
+    // return (1 - Math.cos(angle)) / 2
 }
 
 // 話す顔を描画する関数
