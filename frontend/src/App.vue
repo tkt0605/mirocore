@@ -41,13 +41,15 @@ const toggleSidebar = () => {
         </button>
       </div>
       <div v-if="isSidebarOpen">
-        <button @click="toggleSidebar" type="button" class="sidebar-button" aria-label="メニューを閉じる">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-menu-app-fill" viewBox="0 0 16 16">
-            <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zM0 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm1 3v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2zm14-1V8a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2zM2 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0 4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"/>
-          </svg>
-        </button>
-        <div class="sidebar-title">Mirocore</div>
-        <Sidebar :is-open=isSidebarOpen @toggle-sidebar="toggleSidebar":aria-expanded="isSidebarOpen"/>
+        <div class="sidebar-header">
+          <button @click="toggleSidebar" type="button" class="sidebar-button" aria-label="メニューを閉じる">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-menu-app-fill" viewBox="0 0 16 16">
+              <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h2A1.5 1.5 0 0 1 5 1.5v2A1.5 1.5 0 0 1 3.5 5h-2A1.5 1.5 0 0 1 0 3.5zM0 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm1 3v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2zm14-1V8a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v2zM2 8.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0 4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5"/>
+            </svg>
+          </button>
+          <span class="sidebar-title">MirocBot</span>
+          <Sidebar :is-open=isSidebarOpen @toggle-sidebar="toggleSidebar":aria-expanded="isSidebarOpen"/>
+        </div>
       </div>
     </aside>
     <main>
@@ -78,6 +80,22 @@ const toggleSidebar = () => {
   width: 240px;
   background: #f0f0f0;
   border-right: 1px solid var(--border);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  width: 44px;
+  padding: 0 8px;
+}
+
+.sidebar-title {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 16px;
 }
 
 .sidebar-button{
