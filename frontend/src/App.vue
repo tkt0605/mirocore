@@ -62,7 +62,7 @@ const toggleSidebar = () => {
 .app-container {
   display: flex;
   width: 100%;
-  height: 100svh;
+  height: 100dvh;
 }
 
 .sidebar-section {
@@ -73,6 +73,8 @@ const toggleSidebar = () => {
   padding: 0;
   border: none;
   background: transparent;
+  display: flex;
+  flex-direction: column;
 }
 .sidebar-section.is-open{
   width: 240px;
