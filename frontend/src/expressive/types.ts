@@ -1,1 +1,2 @@
-export type BotStatus = "idle" | "speaking" | "thinking" | "listening" | "error"
+export type BotStatus =
+     "idle" | "thinking" | "listening" | "speaking" | "error"
