@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { BotStatus } from '../expressive/types';
 import Expressive from '../components/Mirocore/Expressive.vue';
+import { useMouse } from '../composables/useBotStatus';
 
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
@@ -14,6 +15,7 @@ const exactMatch = ref<boolean>(false)
 const results = ref<string[]>([])
 const message = ref<string>("")
 const status = ref<BotStatus>('idle')
+const { x, y } = useMouse();
 
 const modeFromQueryStatus = (value: unknown): BotStatus => {
   if (
@@ -323,6 +325,7 @@ const confirmDelete = async(): Promise<void> => {
         <input v-model="exactMatch" type="checkbox" />
         <span>フレーズ完全一致で検索</span>
       </label>
+      <div>マウスの位置:{{ x }}, {{ y }}</div>
     </section>
 
     <section class="memory-list">
