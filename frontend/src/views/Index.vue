@@ -5,10 +5,8 @@ import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { BotStatus } from '../expressive/types';
-import { useMouse } from '../composables/useBotStatus'
 
 const router = useRouter();
-const { x, y } = useMouse();
 const modes = [
   { id: "memory_get", text: "聞く" },
   { id: "memory_post", text: "覚える" },
@@ -83,7 +81,6 @@ const submitPrompt = (text: string) => {
       />
       <ModeSlecter @submit-mode="selectMode" />
     </div>
-    <div>マウスの位置:{{ x }}, {{ y }}</div>
   </div>
 </template>
 
