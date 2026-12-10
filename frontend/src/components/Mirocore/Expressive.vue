@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { drawIdleFace } from "../../expressive/idle";
 import { drawListeningFace } from "../../expressive/listening";
 import { drawThinkingFace } from "../../expressive/thinking";
@@ -9,6 +9,8 @@ import type { BotStatus } from '../../expressive/types';
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
 let startTime: number | null = null;
+let previousStatus: BotStatus | null = null;
+let ctx: CanvasRenderingContext2D | null = null;
 
 const props = withDefaults(
   defineProps<{
@@ -20,48 +22,56 @@ const props = withDefaults(
     botStatus: "idle"
   }
 )
-const emit = defineEmits<{
-  (e: "bot-status-animation", status: BotStatus): void
-}>()
 
-
-onMounted(() => {
-  const canvas =  expressiveCanvas.value
-  if (!canvas) return
+function applyCanvasSize(
+  canvas: HTMLCanvasElement,
+  context: CanvasRenderingContext2D,
+  faceSize: number,
+): void {
   const dpr = window.devicePixelRatio || 1
-
-  const baseWidth = 320
-  const baseHeight = 140
-
-  const scale = props.faceSize / 200
-
-  // const width = props.faceSize
-  // const height = width / 2
-  
-  const width = baseWidth * scale
-  const height = baseHeight * scale
+  const scale = faceSize / 200
+  const width = 320 * scale
+  const height = 140 * scale
 
   canvas.width = Math.round(width * dpr)
   canvas.height = Math.round(height * dpr)
-  
   canvas.style.width = `${width}px`
   canvas.style.height = `${height}px`
+  context.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0)
+}
 
+// コンポーネントがマウントされた時に実行
+onMounted(() => {
+  const canvas =  expressiveCanvas.value
+  if (!canvas) return
 
+  const context =canvas.getContext('2d')
+  if(context === null) return
+  ctx = context
+  
+  const baseWidth = 320
+  const baseHeight = 140
   const centerX = baseWidth / 2
   const centerY = baseHeight / 2
 
-  const ctx =canvas.getContext('2d')
-  if(!ctx) return
+  applyCanvasSize(canvas, ctx, props.faceSize)
 
-  // ctx.scale(dpr, dpr)
-  ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0)
-
-  // drawFace(ctx, centerX, centerY, 1)
   animationFrameId = requestAnimationFrame((timestamp) => {
-    MirocFaceAnimation(timestamp, ctx, centerX, centerY, baseWidth, baseHeight)
+    MirocFaceAnimation(timestamp, context, centerX, centerY, baseWidth, baseHeight)
   })
 })
+
+// フェイスサイズが変更された場合、キャンバスのサイズを変更する
+watch(
+  // 監視対象
+  () => props.faceSize,
+  // 監視対象が変更された時に実行
+  () => {
+    const canvas = expressiveCanvas.value
+    if(!canvas || ctx === null) return
+    applyCanvasSize(canvas, ctx, props.faceSize)
+  }
+)
 
 function MirocFaceAnimation(
   timestamp: number,
@@ -73,10 +83,12 @@ function MirocFaceAnimation(
 ): void{
 
   const currentStatus = props.botStatus
-  if(startTime === null){
+  if(startTime === null || previousStatus !== currentStatus){
     startTime = timestamp
+    previousStatus = currentStatus
   }
   const elapsed = timestamp - startTime
+
   ctx.clearRect(0, 0, width, height)
   if(currentStatus === "idle"){
     drawIdleFace(ctx, centerX, centerY, elapsed)
@@ -106,9 +118,6 @@ onUnmounted(() => {
           ref="expressiveCanvas"
         >
         </canvas>
-    </div>
-    <div>
-      <p>{{ botStatus }}</p>
     </div>
 </template>
 
