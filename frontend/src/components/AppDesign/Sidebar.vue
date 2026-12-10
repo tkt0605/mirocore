@@ -169,6 +169,7 @@ const memories = ref<Memories[]>(
   flex-direction: column;
   gap: 4px;
   flex-shrink: 0;
+  padding-bottom: 10px;
 }
 .sidebar-chat-history {
 
