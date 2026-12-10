@@ -6,6 +6,8 @@ import { drawThinkingFace } from "../../expressive/thinking";
 import { drawSpeakingFace } from "../../expressive/speaking";
 import type { BotStatus } from '../../expressive/types';
 
+const BASE_WIDTH = 320;
+const BASE_HEIGHT = 140;
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
 let animationFrameId: number | null = null;
 let startTime: number | null = null;
@@ -30,8 +32,8 @@ function applyCanvasSize(
 ): void {
   const dpr = window.devicePixelRatio || 1
   const scale = faceSize / 200
-  const width = 320 * scale
-  const height = 140 * scale
+  const width = BASE_WIDTH * scale
+  const height = BASE_HEIGHT * scale
 
   canvas.width = Math.round(width * dpr)
   canvas.height = Math.round(height * dpr)
@@ -47,17 +49,15 @@ onMounted(() => {
 
   const context =canvas.getContext('2d')
   if(context === null) return
+
   ctx = context
-  
-  const baseWidth = 320
-  const baseHeight = 140
-  const centerX = baseWidth / 2
-  const centerY = baseHeight / 2
+  const centerX = BASE_WIDTH / 2
+  const centerY = BASE_HEIGHT / 2
 
   applyCanvasSize(canvas, ctx, props.faceSize)
 
   animationFrameId = requestAnimationFrame((timestamp) => {
-    MirocFaceAnimation(timestamp, context, centerX, centerY, baseWidth, baseHeight)
+    MirocFaceAnimation(timestamp, context, centerX, centerY, BASE_WIDTH, BASE_HEIGHT)
   })
 })
 
