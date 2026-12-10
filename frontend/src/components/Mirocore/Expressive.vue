@@ -128,7 +128,6 @@ onUnmounted(() => {
     cancelAnimationFrame(animationFrameId)
   }
 })
-
 </script>
 
 <template>
