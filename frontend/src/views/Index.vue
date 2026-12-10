@@ -4,17 +4,18 @@ import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import type { BotStatus } from '../expressive/types';
+// import type { BotStatus } from '../expressive/types';
+import { useBotStatus } from '../composables/useBotStatus';
 
 const router = useRouter();
+// const botStatus = ref<BotStatus>("idle")
+const { status, setBotStatus, resetBotStatus} = useBotStatus();
 const modes = [
   { id: "memory_get", text: "聞く" },
   { id: "memory_post", text: "覚える" },
 ]
-const botStatus = ref<BotStatus>("idle")
 const selectMode = (mode: (typeof modes)[number]['id']) => {
     selected_mode.value = mode
-    console.log("選択されたモード：", selected_mode.value)
 }
 
 const selected_mode = ref<typeof modes[number]['id']>('memory_get')
@@ -30,9 +31,10 @@ const placeholder = computed(() => {
   return undefined
 })
 
+// リファクタリング前
 const onPromptFocus = ():void => {
-  if(botStatus.value === "idle"){
-    botStatus.value = "listening"
+  if(status.value === "idle"){
+    setBotStatus("listening")
   }
 }
 const onPromptBlur = (event: FocusEvent): void=>{
@@ -41,21 +43,18 @@ const onPromptBlur = (event: FocusEvent): void=>{
   if ( form instanceof HTMLFormElement && next instanceof Node && form.contains(next) ){
     return;
   }
-  if (botStatus.value === "listening"){
-    botStatus.value = "idle"
+  if (status.value !== "idle"){
+    resetBotStatus()
   }
 }
-
-
 const submitPrompt = (text: string) => {
-  botStatus.value = "thinking"
+  setBotStatus("thinking")
   setTimeout(() => {
     router.push({
         name: 'output',
         query: {
             mode: selected_mode.value,
             prompt: text,
-            status: botStatus.value,
         }
     })
   }, 1800)
@@ -66,7 +65,7 @@ const submitPrompt = (text: string) => {
 <template>
   <div class="home">
     <section class="face-block">
-      <Expressive :face-size="240" :bot-status="botStatus"/>
+      <Expressive :face-size="240" :bot-status="status"/>
       <div class="greeting">
         <h1>今日は、何を覚えておこう？</h1>
         <p>あなたの記憶を大切に保管します。</p>
