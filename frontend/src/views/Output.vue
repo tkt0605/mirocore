@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { BotStatus } from '../expressive/types';
 import Expressive from '../components/Mirocore/Expressive.vue';
-
+import { useBotStatus } from '../composables/useBotStatus';
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
+const { status, setBotStatus, resetBotStatus } = useBotStatus()
 const route = useRoute()
 const router = useRouter()
 const user_name = "takato"
@@ -13,24 +13,6 @@ const draft = ref<string>("")
 const exactMatch = ref<boolean>(false)
 const results = ref<string[]>([])
 const message = ref<string>("")
-const status = ref<BotStatus>('idle')
-
-const modeFromQueryStatus = (value: unknown): BotStatus => {
-  if (
-    value === 'idle' ||
-    value === 'thinking' ||
-    value === 'listening' ||
-    value === 'speaking' ||
-    value === 'error'
-  ){
-    return value
-  }
-  return "idle"
-}
-
-
-
-const botStatus = ref<BotStatus>(modeFromQueryStatus(route.query.status))
 const status_mode = ref<MemoryMode>("memory_get")
 const pendingDelete = ref<string | null>(null)
 let requestId = 0
@@ -109,7 +91,7 @@ const runRequest = async(
     text: string
 ): Promise<void> => {
     const current = ++requestId
-    status.value = 'listening'
+    setBotStatus('listening')
     message.value = mode === "memory_post" ? "覚えています..." : "探します..."
     status_mode.value  = mode
     pendingDelete.value = null
@@ -160,8 +142,7 @@ const runRequest = async(
             results.value = asStrings(data.results)
             message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
         }
-        status.value = 'speaking'
-        botStatus.value = "speaking"
+        setBotStatus('speaking')
     } catch (error) {
         if (current !== requestId){
             return
@@ -169,11 +150,10 @@ const runRequest = async(
         console.error("リクエスト要求・実行に失敗しました:", error)
         message.value = "記憶の操作に失敗しました。"
         results.value = []
-        status.value = 'error'
+        setBotStatus('error')
     } finally {
         if (current === requestId){
-            status.value = 'idle'
-            // botStatus.value = "idle"
+            resetBotStatus()
         }
     }
 }
@@ -189,7 +169,7 @@ const loadFromRoute = async(): Promise<void> => {
         results.value = []
         message.value = ''
         status_mode.value = "memory_get"
-        status.value = 'idle'
+        resetBotStatus()
         pendingDelete.value = null
         return
     }
@@ -243,7 +223,7 @@ const confirmDelete = async(): Promise<void> => {
         return
     }
     const current = ++requestId
-    status.value = 'listening'
+    setBotStatus('listening')
     message.value = '削除しています...'
     try {
         const data = await requestMemory(
@@ -264,7 +244,7 @@ const confirmDelete = async(): Promise<void> => {
         } else if(nextResults.length > 0) {
             results.value = nextResults
         }
-        status.value = 'thinking'
+        setBotStatus('thinking')
         pendingDelete.value = null
     } catch (error) {
         if(current !== requestId){
@@ -272,10 +252,10 @@ const confirmDelete = async(): Promise<void> => {
         }
         console.error('Error deleting memory:', error)
         message.value = '記憶の操作に失敗しました。'
-        status.value = 'error'
+        setBotStatus('error')
     }finally{
         if (current === requestId){
-            status.value = 'idle'
+            resetBotStatus()
         }
         pendingDelete.value = null
         draft.value = ''
@@ -286,7 +266,6 @@ const confirmDelete = async(): Promise<void> => {
         return
     }
 }
-
 </script>
 
 <template>
@@ -296,7 +275,7 @@ const confirmDelete = async(): Promise<void> => {
       <div class="face-center">
         <Expressive
          :face-size="100"
-         :bot-status="botStatus"
+         :bot-status="status"
         />
         <h1>記憶を見る</h1>
       </div>
