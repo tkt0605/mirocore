@@ -9,6 +9,20 @@ import type { BotStatus } from '../../expressive/types';
 const BASE_WIDTH = 320;
 const BASE_HEIGHT = 140;
 const expressiveCanvas = ref<HTMLCanvasElement | null>(null);
+type FaceAnimation = (
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  elapsed: number,
+) => void;
+const DISPATCH_TABLE_FACE_ANIMATION: Record<BotStatus, FaceAnimation> = {
+  idle: drawIdleFace,
+  listening: drawListeningFace,
+  thinking: drawThinkingFace,
+  speaking: drawSpeakingFace,
+  error: () => {}
+}
+ 
 let animationFrameId: number | null = null;
 let startTime: number | null = null;
 let previousStatus: BotStatus | null = null;
@@ -90,15 +104,21 @@ function MirocFaceAnimation(
   const elapsed = timestamp - startTime
 
   ctx.clearRect(0, 0, width, height)
-  if(currentStatus === "idle"){
-    drawIdleFace(ctx, centerX, centerY, elapsed)
-  }else if(currentStatus === "listening"){
-    drawListeningFace(ctx, centerX, centerY, elapsed)
-  }else if(currentStatus === "thinking"){
-    drawThinkingFace(ctx, centerX, centerY, elapsed)
-  }else if (currentStatus === "speaking") {
-    drawSpeakingFace(ctx, centerX, centerY, elapsed)
-  }
+  
+  // if(currentStatus === "idle"){
+  //   drawIdleFace(ctx, centerX, centerY, elapsed)
+  // }else if(currentStatus === "listening"){
+  //   drawListeningFace(ctx, centerX, centerY, elapsed)
+  //   drawThinkingFace(ctx, centerX, centerY, elapsed)
+  // }else if(currentStatus === "thinking"){
+  // }else if (currentStatus === "speaking") {
+  //   drawSpeakingFace(ctx, centerX, centerY, elapsed)
+  // }
+          
+          
+  // ディスパッチテーブルの学習・実装の検討
+  const faceAnimation = DISPATCH_TABLE_FACE_ANIMATION[currentStatus]
+  faceAnimation?.(ctx, centerX, centerY, elapsed)
   animationFrameId = requestAnimationFrame((timestamp) =>{
     MirocFaceAnimation(timestamp, ctx, centerX, centerY, width, height)
   })
