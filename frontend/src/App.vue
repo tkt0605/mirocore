@@ -12,9 +12,7 @@ onMounted(async() => {
       throw new Error("Failed to fetch health check")
     }
     const data = await response.json()
-    console.log("Health Check Response:", data)
     if (data.status=="ok"){
-      console.log("Health Messgae:", data.message)
     } else {
       console.error("I can't get the Health Message")
     }
@@ -26,7 +24,6 @@ onMounted(async() => {
 const isSidebarOpen = ref(false)
 const toggleSidebar = () => {
   isSidebarOpen.value = !isSidebarOpen.value
-  console.log("isSidebarOpen:", isSidebarOpen.value)
 }
 
 </script>
