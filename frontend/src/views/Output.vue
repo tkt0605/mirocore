@@ -89,6 +89,7 @@ const runRequest = async(
     text: string
 ): Promise<void> => {
     const current = ++requestId
+    isLoading.value = true
     setBotStatus('thinking')
     message.value = mode === "memory_post" ? "覚えています..." : "探します..."
     status_mode.value  = mode
@@ -151,6 +152,7 @@ const runRequest = async(
         setBotStatus('error')
     }finally{
       if(current === requestId){
+        isLoading.value = false
         pendingDelete.value = null
       }
     }
@@ -221,6 +223,7 @@ const confirmDelete = async(): Promise<void> => {
     return
   }
   const current = ++requestId
+  isLoading.value = true
   setBotStatus('thinking')
   message.value = '削除しています...'
   try {
@@ -258,6 +261,7 @@ const confirmDelete = async(): Promise<void> => {
   }finally{
     if(current === requestId){
       pendingDelete.value = null
+      isLoading.value = false
     }
   }
 }
@@ -307,7 +311,7 @@ onUnmounted(() => {
     <section class="memory-list">
       <div class="list-head">
         <h2>{{ heading }}</h2>
-        <span v-if="status === 'idle'">{{ results.length }}件</span>
+        <span v-if="!isLoading">{{ results.length }}件</span>
       </div>
       <p v-if="results.length === 0 && status === 'idle' && message === ''" class="empty-copy">
         探す言葉を入力してください。
