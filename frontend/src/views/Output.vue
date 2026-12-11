@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Expressive from '../components/Mirocore/Expressive.vue';
 import { useBotStatus } from '../composables/useBotStatus';
@@ -91,7 +91,7 @@ const runRequest = async(
     text: string
 ): Promise<void> => {
     const current = ++requestId
-    setBotStatus('listening')
+    setBotStatus('thinking')
     message.value = mode === "memory_post" ? "覚えています..." : "探します..."
     status_mode.value  = mode
     pendingDelete.value = null
@@ -151,10 +151,10 @@ const runRequest = async(
         message.value = "記憶の操作に失敗しました。"
         results.value = []
         setBotStatus('error')
-    } finally {
-        if (current === requestId){
-            resetBotStatus()
-        }
+    }finally{
+      if(current === requestId){
+        pendingDelete.value = null
+      }
     }
 }
 // ルートからデータを読み込む
@@ -218,54 +218,56 @@ const cancelDelete = (): void => {
     pendingDelete.value = null
 }
 const confirmDelete = async(): Promise<void> => {
-    const target = pendingDelete.value
-    if (target === null){
-        return
+  const target = pendingDelete.value
+  if (target === null){
+    return
+  }
+  const current = ++requestId
+  setBotStatus('thinking')
+  message.value = '削除しています...'
+  try {
+    const data = await requestMemory(
+      "delete",
+      "DELETE",
+      {
+        "user_name": user_name,
+        "text": target
+      }
+    )
+    if (current !== requestId){
+      return
     }
-    const current = ++requestId
-    setBotStatus('listening')
-    message.value = '削除しています...'
-    try {
-        const data = await requestMemory(
-            "delete",
-            "DELETE",
-            {
-                "user_name": user_name,
-                "text": target
-            }
-        )
-        if (current !== requestId){
-            return
-        }
-        message.value = typeof data.message === 'string' ? data.message : "記憶の削除に失敗しました。"
-        const nextResults = asStrings(data.results)
-        if (data.deleted === true) {
-            results.value = results.value.filter((item) => item !== target)
-        } else if(nextResults.length > 0) {
-            results.value = nextResults
-        }
-        setBotStatus('thinking')
-        pendingDelete.value = null
-    } catch (error) {
-        if(current !== requestId){
-            return
-        }
-        console.error('Error deleting memory:', error)
-        message.value = '記憶の操作に失敗しました。'
-        setBotStatus('error')
-    }finally{
-        if (current === requestId){
-            resetBotStatus()
-        }
-        pendingDelete.value = null
-        draft.value = ''
-        exactMatch.value = false
-        status_mode.value = "memory_get"
-        requestId += 1
-        void loadFromRoute()
-        return
+    if (data.deleted !== true) {
+      message.value = typeof data.message === 'string'
+        ? data.message
+        : "記憶の削除に失敗しました。"
+      setBotStatus('error')
+      return
     }
+    results.value = results.value.filter((item: string) => item !== target)
+    message.value = typeof data.message === 'string'
+      ? data.message
+      : "記憶を削除しました。"
+    setBotStatus('speaking')
+
+  } catch (error) {
+    if(current !== requestId){
+      return
+    }
+    console.error('Error deleting memory:', error)
+    message.value = '記憶の操作に失敗しました。'
+    setBotStatus('error')
+  }finally{
+    if(current === requestId){
+      pendingDelete.value = null
+    }
+  }
 }
+
+onUnmounted(() => {
+  requestId += 1
+  resetBotStatus()
+})
 </script>
 
 <template>
