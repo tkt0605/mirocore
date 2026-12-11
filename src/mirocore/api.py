@@ -26,6 +26,9 @@ def split_csb(value: str | None) -> list[str]:
 ALLOW_ORIGINS = split_csb(os.getenv("CORS_ALLOW_ORIGINS"))
 ALLOW_METHODS = split_csb(os.getenv("CORS_ALLOW_METHODS"))
 ALLOW_HEADERS = split_csb(os.getenv("CORS_ALLOW_HEADERS"))
+print("ALLOW_ORIGINS:", ALLOW_ORIGINS)
+print("ALLOW_METHODS:", ALLOW_METHODS)
+print("ALLOW_HEADERS:", ALLOW_HEADERS)
 
 app = FastAPI()
 app.add_middleware(
@@ -63,17 +66,7 @@ def search_memory_api(user_name: str, query: str):
 
 @app.post("/api/memory/write")
 def write_memory_api(user_name:  str, text: str) -> dict[str, str | bool]:
-    # try:
-    #     data = read_user_local_json(user_name)
-    #     if data is None:
-    #         raise HTTPException(status_code=404, detail="記憶ファイルが存在しません。")
-    #     memories = data.get('memories', [])
-    #     ## memoriesはリストであることを確認
-    #     if not isinstance(memories, list):
-    #         raise HTTPException(status_code=500, detail="記憶データの形式が不正です。")
-    #     memories.append({
-    #         ""
-    #     })
+
     try:
         memory = propose_memory(text)
         if memory is None:
