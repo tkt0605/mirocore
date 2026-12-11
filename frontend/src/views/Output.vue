@@ -6,6 +6,7 @@ import { useBotStatus } from '../composables/useBotStatus';
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
 const { status, setBotStatus, resetBotStatus } = useBotStatus()
+const isLoading = ref<boolean>(false)
 const route = useRoute()
 const router = useRouter()
 const user_name = "takato"
@@ -49,42 +50,39 @@ const modeFromQuery = (value: unknown): MemoryMode => {
     return "memory_get"
 }
 
-// 記憶の操作を行うAPIを呼び出す
-const requestMemory = async(
-    path: string,
-    method: "GET" | "POST" | "DELETE",
-    params: Record<string, string>,
-    body?: Record<string, string>
-):Promise<Record<string, unknown>> => {
-    try{
-        const query = new URLSearchParams(params)
-        const requestUrl = `http://localhost:8000/api/memory/${path}?${query.toString()}`
-        const response = await fetch(
-            requestUrl,
-            {
-                method,
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: body === undefined ? undefined : JSON.stringify(body)
-            }
-        )
-        let data: Record<string, unknown>
-        try {
-            const parsed: unknown = await response.json()
-            if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-                throw new Error("Invalid JSON response")
-            }
-            data = parsed as Record<string, unknown>
-        } catch (error) {
-            throw new Error("Invalid JSON response")
-        }
-        return data
-    }catch(error){
-        console.error("Error running request:", error)
-        throw error
-    }
-}
+  // 記憶の操作を行うAPIを呼び出す
+  const requestMemory = async(
+      path: string,
+      method: "GET" | "POST" | "DELETE",
+      params: Record<string, string>,
+      body?: Record<string, string>
+  ):Promise<Record<string, unknown>> => {
+      try{
+          const query = new URLSearchParams(params)
+          const requestUrl = `http://localhost:8000/api/memory/${path}?${query.toString()}`
+          const response = await fetch(
+              requestUrl,
+              {
+                  method,
+                  headers: {
+                      "Content-Type": "application/json"
+                  },
+                  body: body === undefined ? undefined : JSON.stringify(body)
+              }
+          )
+          if(!response.ok){
+            throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
+          }
+          const data: unknown = await response.json()
+          if(typeof data !== 'object' || data === null || Array.isArray(data)){
+            throw new Error('無効なJSONレスポンス')
+          }
+          return data as Record<string, unknown>
+      }catch(error){
+          console.error("リクエスト要求・実行に失敗しました:", error)
+          throw error 
+      }
+  } 
 // 記憶の操作を行う
 const runRequest = async(
     mode: MemoryMode,
