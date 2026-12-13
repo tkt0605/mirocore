@@ -4,6 +4,7 @@ import { drawIdleFace } from "../../expressive/idle";
 import { drawListeningFace } from "../../expressive/listening";
 import { drawThinkingFace } from "../../expressive/thinking";
 import { drawSpeakingFace } from "../../expressive/speaking";
+import { drawErrorFace } from "../../expressive/error";
 import type { BotStatus } from '../../expressive/types';
 
 const BASE_WIDTH = 320;
@@ -20,7 +21,7 @@ const DISPATCH_TABLE_FACE_ANIMATION: Record<BotStatus, FaceAnimation> = {
   listening: drawListeningFace,
   thinking: drawThinkingFace,
   speaking: drawSpeakingFace,
-  error: () => {}
+  error: drawErrorFace
 }
  
 let animationFrameId: number | null = null;
@@ -105,17 +106,7 @@ function MirocFaceAnimation(
 
   ctx.clearRect(0, 0, width, height)
   
-  // if(currentStatus === "idle"){
-  //   drawIdleFace(ctx, centerX, centerY, elapsed)
-  // }else if(currentStatus === "listening"){
-  //   drawListeningFace(ctx, centerX, centerY, elapsed)
-  //   drawThinkingFace(ctx, centerX, centerY, elapsed)
-  // }else if(currentStatus === "thinking"){
-  // }else if (currentStatus === "speaking") {
-  //   drawSpeakingFace(ctx, centerX, centerY, elapsed)
-  // }
-          
-          
+
   // ディスパッチテーブルの学習・実装の検討
   const faceAnimation = DISPATCH_TABLE_FACE_ANIMATION[currentStatus]
   faceAnimation?.(ctx, centerX, centerY, elapsed)
