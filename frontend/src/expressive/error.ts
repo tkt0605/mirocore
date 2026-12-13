@@ -1,5 +1,4 @@
 import { 
-    drawErrorFace,
     drawCrossEyes,
     drawErrorMouth,
 } from "./face";
@@ -30,6 +29,45 @@ function calculateMouthPhase(
 }
 
 export function drawErrorFace(
+    ctx: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number,
+    elapsed: number
+): void{
+    const {
+        leftScale,
+        rightScale
+    } = calculateEyeScale(elapsed)
+    const phase = calculateMouthPhase(elapsed)
 
-){
+    drawCrossEyes(
+        ctx,
+        centerX,
+        centerY,
+        16,
+        55,
+        -25,
+        "left",
+        leftScale
+    )
+    drawCrossEyes(
+        ctx,
+        centerX,
+        centerY,
+        16,
+        55,
+        -25,
+        "right",
+        rightScale
+    )
+    drawErrorMouth(
+        ctx, 
+        centerX, 
+        centerY, 
+        20, 
+        0, 
+        40, 
+        100,
+        phase
+    )
 }
