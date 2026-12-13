@@ -313,7 +313,7 @@ onUnmounted(() => {
         <h2>{{ heading }}</h2>
         <span v-if="!isLoading">{{ results.length }}件</span>
       </div>
-      <p v-if="results.length === 0 && status === 'idle' && message === ''" class="empty-copy">
+      <p v-if=" results.length === 0 && status === 'idle' && message === '' " class="empty-copy">
         探す言葉を入力してください。
       </p>
       <article
