@@ -176,15 +176,57 @@ export function drawCrossEyes(
 export function drawErrorMouth(
     ctx: CanvasRenderingContext2D,
     x:number,
-    y: number
-){
+    y: number,
+    offsetY: number,
+    width: number,
+    amplitude: number,
+    waveLength: number,
+    phase: number
+): void{
+    if(!Number.isFinite(waveLength) || waveLength <= 0){
+        return
+    }
+    ctx.save()
+    ctx.beginPath()
+    const mouthY = y + offsetY
+    const halfWidth = width / 2
+    const startX = x - halfWidth
+    const endX = x + halfWidth
 
+    for (let i = startX; i <= endX; i += 1){
+        const positionX = i - startX
+        const theta = (positionX / waveLength) * Math.PI * 2 - phase
+        const wave = (2 / Math.PI) * Math.asin(Math.sin(theta))
+        const positionY = mouthY + amplitude * wave
+        if (i === startX){
+            ctx.moveTo(i, positionY)
+        }else{
+            ctx.lineTo(i, positionY)
+        }
+    }
+    ctx.strokeStyle = "#232b2a"
+    ctx.lineWidth = 4
+    ctx.lineCap = "round"
+    ctx.lineJoin = "round"
+    ctx.stroke()
+    ctx.restore()
 }
 // エラー時の顔パーツを組み合わせた顔を描写
 export function drawErrorFace(
     ctx: CanvasRenderingContext2D,
     centerX: number,
-    centerY: number
+    centerY: number,
+    eyeRadius: number,
+    eyeDistance: number,
+    eyeOffset: number,
+    mouthWidth: number,
+    mouthOffsetY: number,
+    scale: number,
+    amplitude: number,
+    waveLength: number,
+    phase: number
 ){
-
+    drawCrossEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "left", scale)
+    drawCrossEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "right", scale)
+    drawErrorMouth(ctx, centerX, centerY, mouthOffsetY, mouthWidth, amplitude, waveLength, phase)
 }
