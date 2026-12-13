@@ -19,7 +19,15 @@ function calculateEyeScale(
         rightScale
     }
 }
+function calculateMouthPhase(
+    elapsed: number
+): number{
+    const Period = 1300
+    const AngularVelocity = 2 * Math.PI / Period
+    const theta = AngularVelocity * elapsed
 
+    return theta
+}
 
 export function drawErrorFace(
 
