@@ -136,3 +136,55 @@ export function drawFace(
     drawEyes(ctx, centerX, centerY, eyeRadius, eyeDistance, eyeOffset, "right", openness)
     drawMouth(ctx, centerX, centerY, mouthOffsetY, mouthCurve, mouthWidth)
 }
+
+function drawCrossCanvas(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    r: number
+): void{
+    ctx.moveTo(cx - r, cy - r)
+    ctx.lineTo(cx + r, cy + r)
+    ctx.moveTo(cx - r, cy + r)
+    ctx.lineTo(cx + r, cy - r)
+}
+
+// バツ印の目を描写
+export function drawCrossEyes(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    radius: number,
+    distance: number,
+    offset: number,
+    element: "left" | "right",
+    scale: number
+): void{
+    ctx.save()
+    ctx.beginPath()
+    const cx = element === "left" ? x - distance : x + distance
+    const cy = y + offset
+    const r = radius * scale
+    drawCrossCanvas(ctx, cx, cy, r)
+    ctx.strokeStyle = "#232b2a"
+    ctx.lineWidth = 4
+    ctx.lineCap = "round"
+    ctx.stroke()
+    ctx.restore()
+}
+// エラー用の口を描写
+export function drawErrorMouth(
+    ctx: CanvasRenderingContext2D,
+    x:number,
+    y: number
+){
+
+}
+// エラー時の顔パーツを組み合わせた顔を描写
+export function drawErrorFace(
+    ctx: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number
+){
+
+}
