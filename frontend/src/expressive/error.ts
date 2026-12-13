@@ -65,9 +65,9 @@ export function drawErrorFace(
         centerX, 
         centerY, 
         20, 
-        0, 
-        40, 
-        100,
+        100, 
+        5, 
+        16,
         phase
     )
 }
