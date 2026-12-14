@@ -79,8 +79,9 @@ const modeFromQuery = (value: unknown): MemoryMode => {
           }
           return data as Record<string, unknown>
       }catch(error){
-          console.error("リクエスト要求・実行に失敗しました:", error)
-          throw error 
+        setBotStatus("error")
+        console.error("リクエスト要求・実行に失敗しました:", error)
+        throw error 
       }
   } 
 // 記憶の操作を行う
@@ -143,13 +144,13 @@ const runRequest = async(
         }
         setBotStatus('speaking')
     } catch (error) {
-        if (current !== requestId){
-            return
-        }
-        console.error("リクエスト要求・実行に失敗しました:", error)
-        message.value = "記憶の操作に失敗しました。"
-        results.value = []
-        setBotStatus('error')
+      setBotStatus('error')
+      if (current !== requestId){
+          return
+      }
+      console.error("リクエスト要求・実行に失敗しました:", error)
+      message.value = "記憶の操作に失敗しました。"
+      results.value = []
     }finally{
       if(current === requestId){
         isLoading.value = false
@@ -165,13 +166,14 @@ const loadFromRoute = async(): Promise<void> => {
     exactMatch.value = mode === "memory_read"
 
     if(text === ''){
-        requestId += 1
-        results.value = []
-        message.value = ''
-        status_mode.value = "memory_get"
-        resetBotStatus()
-        pendingDelete.value = null
-        return
+      requestId += 1
+      results.value = []
+      message.value = ''
+      status_mode.value = "memory_get"
+      resetBotStatus()
+      pendingDelete.value = null
+      setBotStatus('error')
+      return
     }
     await runRequest(mode, text)
 }
@@ -252,6 +254,7 @@ const confirmDelete = async(): Promise<void> => {
     setBotStatus('speaking')
 
   } catch (error) {
+    setBotStatus('error')
     if(current !== requestId){
       return
     }
