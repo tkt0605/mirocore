@@ -2,13 +2,19 @@
 import Expressive from '../components/Mirocore/Expressive.vue';
 import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
-import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, ref, onUnmounted } from 'vue';
+import { 
+  useRouter,
+  isNavigationFailure,
+  NavigationFailureType,
+} from 'vue-router';
 // import type { BotStatus } from '../expressive/types';
 import { useBotStatus } from '../composables/useBotStatus';
 
+
 const router = useRouter();
 // const botStatus = ref<BotStatus>("idle")
+let submissionId = 0
 const { status, setBotStatus, resetBotStatus} = useBotStatus();
 const modes = [
   { id: "memory_get", text: "聞く" },
@@ -47,18 +53,64 @@ const onPromptBlur = (event: FocusEvent): void=>{
     resetBotStatus()
   }
 }
+
+let timeoutId: ReturnType<typeof setTimeout> | null = null
 const submitPrompt = (text: string) => {
   setBotStatus("thinking")
-  setTimeout(() => {
-    router.push({
+  const current = ++submissionId
+  if(timeoutId !== null){
+    clearTimeout(timeoutId)
+  }
+  timeoutId = setTimeout(async() => {
+    if(current !== submissionId){
+      return
+    }
+    timeoutId = null
+    try{
+      const response =await router.push({
         name: 'output',
         query: {
-            mode: selected_mode.value,
-            prompt: text,
+          mode: selected_mode.value,
+          prompt: text,
         }
-    })
+      })
+      if (current === submissionId){
+        if(isNavigationFailure(response, NavigationFailureType.aborted)){
+          console.warn('Navigation aborted')
+          setBotStatus("error")
+          return
+        }else if (isNavigationFailure(response, NavigationFailureType.cancelled)){
+          console.warn('Navigation cancelled')
+          if(status.value === "thinking" ){
+            setBotStatus("idle")
+          }
+          return
+        }else if (isNavigationFailure(response, NavigationFailureType.duplicated)){
+          console.warn('Navigation duplicated')
+          console.log("既に現在のページを表示しています")
+          if(status.value === "thinking"){
+            setBotStatus("idle")
+          }
+          return
+        }
+      }
+    }catch(error){
+      if (current === submissionId){
+        console.error(error)
+        setBotStatus("error")
+      }
+    }
   }, 1800)
 }
+
+onUnmounted(() => {
+  submissionId++
+  console.log(timeoutId)
+  if(timeoutId !== null){
+    clearTimeout(timeoutId)
+    timeoutId = null
+  }
+})
 
 </script>
 
