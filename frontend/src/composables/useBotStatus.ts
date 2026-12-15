@@ -1,4 +1,5 @@
 import type { BotStatus } from '../expressive/types';
+// import { TRANSITIONS } from './transition';
 import { ref, readonly } from 'vue';
 
 const RETURN_TIME = 3000
@@ -27,6 +28,10 @@ const resetBotStatus = (): void => {
     clearReturnTimer()
     status.value = "idle"
 }
+
+// const dispatch = (): void => {
+    
+// }
 
 export function useBotStatus(){
     return {
