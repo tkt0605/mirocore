@@ -5,7 +5,8 @@ import Expressive from '../components/Mirocore/Expressive.vue';
 import { useBotStatus } from '../composables/useBotStatus';
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
-const { status, setBotStatus, resetBotStatus } = useBotStatus()
+// const { status, setBotStatus, resetBotStatus } = useBotStatus()
+const { status, resetBotStatus, dispatch} = useBotStatus()
 const isLoading = ref<boolean>(false)
 const route = useRoute()
 const router = useRouter()
@@ -57,33 +58,26 @@ const modeFromQuery = (value: unknown): MemoryMode => {
       params: Record<string, string>,
       body?: Record<string, string>
   ):Promise<Record<string, unknown>> => {
-      try{
-          const query = new URLSearchParams(params)
-          const requestUrl = `http://localhost:8000/api/memory/${path}?${query.toString()}`
-          const response = await fetch(
-              requestUrl,
-              {
-                  method,
-                  headers: {
-                      "Content-Type": "application/json"
-                  },
-                  body: body === undefined ? undefined : JSON.stringify(body)
-              }
-          )
-          if(!response.ok){
-            throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
-          }
-          const data: unknown = await response.json()
-          if(typeof data !== 'object' || data === null || Array.isArray(data)){
-            throw new Error('無効なJSONレスポンス')
-          }
-          return data as Record<string, unknown>
-      }catch(error){
-        setBotStatus("error")
-        console.error("リクエスト要求・実行に失敗しました:", error)
-        throw error 
-      }
-  } 
+    const query = new URLSearchParams(params)
+    const requestUrl = `http://localhost:8000/api/memory/${path}?${query.toString()}`
+    const response = await fetch(
+      requestUrl,
+      {
+        method,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: body === undefined ? undefined : JSON.stringify(body)
+    })
+    if(!response.ok){
+      throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
+    }
+    const data: unknown = await response.json()
+    if(typeof data !== 'object' || data === null || Array.isArray(data)){
+      throw new Error('無効なJSONレスポンス')
+    }
+    return data as Record<string, unknown>
+}
 // 記憶の操作を行う
 const runRequest = async(
     mode: MemoryMode,
@@ -91,7 +85,8 @@ const runRequest = async(
 ): Promise<void> => {
     const current = ++requestId
     isLoading.value = true
-    setBotStatus('thinking')
+    // setBotStatus('thinking')
+    dispatch("CONFIRM_INPUT")
     message.value = mode === "memory_post" ? "覚えています..." : "探します..."
     status_mode.value  = mode
     pendingDelete.value = null
@@ -142,12 +137,14 @@ const runRequest = async(
             results.value = asStrings(data.results)
             message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
         }
-        setBotStatus('speaking')
+        // setBotStatus('speaking')
+        dispatch("REPLY_READY")
     } catch (error) {
-      setBotStatus('error')
       if (current !== requestId){
-          return
+        return
       }
+      dispatch("FAILED")
+      // setBotStatus('error')
       console.error("リクエスト要求・実行に失敗しました:", error)
       message.value = "記憶の操作に失敗しました。"
       results.value = []
@@ -172,7 +169,7 @@ const loadFromRoute = async(): Promise<void> => {
       status_mode.value = "memory_get"
       resetBotStatus()
       pendingDelete.value = null
-      setBotStatus('error')
+      dispatch("FAILED")
       return
     }
     await runRequest(mode, text)
@@ -226,7 +223,7 @@ const confirmDelete = async(): Promise<void> => {
   }
   const current = ++requestId
   isLoading.value = true
-  setBotStatus('thinking')
+  // setBotStatus('thinking')
   message.value = '削除しています...'
   try {
     const data = await requestMemory(
@@ -244,23 +241,26 @@ const confirmDelete = async(): Promise<void> => {
       message.value = typeof data.message === 'string'
         ? data.message
         : "記憶の削除に失敗しました。"
-      setBotStatus('error')
+      // setBotStatus('error')
+      dispatch("FAILED")
       return
     }
     results.value = results.value.filter((item: string) => item !== target)
     message.value = typeof data.message === 'string'
       ? data.message
       : "記憶を削除しました。"
-    setBotStatus('speaking')
-
+    // setBotStatus('speaking')
+    dispatch("REPLY_READY")
   } catch (error) {
-    setBotStatus('error')
+    // setBotStatus('error')
+    dispatch("FAILED")
     if(current !== requestId){
       return
     }
     console.error('Error deleting memory:', error)
     message.value = '記憶の操作に失敗しました。'
-    setBotStatus('error')
+    // setBotStatus('error')
+    dispatch("FAILED")
   }finally{
     if(current === requestId){
       pendingDelete.value = null
