@@ -15,7 +15,8 @@ import { useBotStatus } from '../composables/useBotStatus';
 const router = useRouter();
 // const botStatus = ref<BotStatus>("idle")
 let submissionId = 0
-const { status, setBotStatus, resetBotStatus} = useBotStatus();
+// const { status, setBotStatus, resetBotStatus} = useBotStatus();
+const { status, resetBotStatus, dispatch} = useBotStatus();
 const modes = [
   { id: "memory_get", text: "聞く" },
   { id: "memory_post", text: "覚える" },
@@ -40,7 +41,8 @@ const placeholder = computed(() => {
 // リファクタリング前
 const onPromptFocus = ():void => {
   if(status.value === "idle"){
-    setBotStatus("listening")
+    // setBotStatus("listening")
+    dispatch("START_LISTENING")
   }
 }
 const onPromptBlur = (event: FocusEvent): void=>{
@@ -56,7 +58,8 @@ const onPromptBlur = (event: FocusEvent): void=>{
 
 let timeoutId: ReturnType<typeof setTimeout> | null = null
 const submitPrompt = (text: string) => {
-  setBotStatus("thinking")
+  // setBotStatus("thinking")
+  dispatch("CONFIRM_INPUT")
   const current = ++submissionId
   if(timeoutId !== null){
     clearTimeout(timeoutId)
@@ -77,19 +80,22 @@ const submitPrompt = (text: string) => {
       if (current === submissionId){
         if(isNavigationFailure(response, NavigationFailureType.aborted)){
           console.warn('Navigation aborted')
-          setBotStatus("error")
+          // setBotStatus("error")
+          dispatch("FAILED")
           return
         }else if (isNavigationFailure(response, NavigationFailureType.cancelled)){
           console.warn('Navigation cancelled')
           if(status.value === "thinking" ){
-            setBotStatus("idle")
+            // setBotStatus("idle")
+            dispatch("RETURN_TO_PAGE")
           }
           return
         }else if (isNavigationFailure(response, NavigationFailureType.duplicated)){
           console.warn('Navigation duplicated')
           console.log("既に現在のページを表示しています")
           if(status.value === "thinking"){
-            setBotStatus("idle")
+            // setBotStatus("idle")
+            dispatch("RETURN_TO_PAGE")
           }
           return
         }
@@ -97,7 +103,8 @@ const submitPrompt = (text: string) => {
     }catch(error){
       if (current === submissionId){
         console.error(error)
-        setBotStatus("error")
+        // setBotStatus("error")
+        dispatch("FAILED")
       }
     }
   }, 1800)
