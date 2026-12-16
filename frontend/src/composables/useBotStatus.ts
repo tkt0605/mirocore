@@ -39,8 +39,6 @@ const scheduleReturn = (event: TransitionEvents): void => {
 const dispatch = (event: TransitionEvents):void => {
     // 遷移表から次の状態を取得
     const next_status = TRANSITIONS[status.value][event]
-
-    console.log(`${status.value} => ${event} => ${next_status}`)
     // 次の状態が未定義の場合はエラーを出力
     if(next_status === undefined){
         console.warn(`無定義のイベント検出: ${status.value} => ${event}`)
