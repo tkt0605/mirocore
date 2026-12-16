@@ -169,7 +169,6 @@ const loadFromRoute = async(): Promise<void> => {
       status_mode.value = "memory_get"
       resetBotStatus()
       pendingDelete.value = null
-      dispatch("FAILED")
       return
     }
     await runRequest(mode, text)
@@ -224,6 +223,7 @@ const confirmDelete = async(): Promise<void> => {
   const current = ++requestId
   isLoading.value = true
   // setBotStatus('thinking')
+  dispatch("CONFIRM_INPUT")
   message.value = '削除しています...'
   try {
     const data = await requestMemory(
@@ -252,8 +252,6 @@ const confirmDelete = async(): Promise<void> => {
     // setBotStatus('speaking')
     dispatch("REPLY_READY")
   } catch (error) {
-    // setBotStatus('error')
-    dispatch("FAILED")
     if(current !== requestId){
       return
     }
