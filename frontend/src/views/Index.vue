@@ -16,7 +16,7 @@ const router = useRouter();
 // const botStatus = ref<BotStatus>("idle")
 let submissionId = 0
 // const { status, setBotStatus, resetBotStatus} = useBotStatus();
-const { status, resetBotStatus, dispatch} = useBotStatus();
+const { status, dispatch} = useBotStatus();
 const modes = [
   { id: "memory_get", text: "聞く" },
   { id: "memory_post", text: "覚える" },
@@ -38,7 +38,6 @@ const placeholder = computed(() => {
   return undefined
 })
 
-// リファクタリング前
 const onPromptFocus = ():void => {
   if(status.value === "idle"){
     // setBotStatus("listening")
@@ -51,8 +50,11 @@ const onPromptBlur = (event: FocusEvent): void=>{
   if ( form instanceof HTMLFormElement && next instanceof Node && form.contains(next) ){
     return;
   }
-  if (status.value !== "idle"){
-    resetBotStatus()
+  // if (status.value !== "idle"){
+  //   resetBotStatus()
+  // }
+  if (status.value === "listening") {
+    dispatch("NOT_FOCUSED")
   }
 }
 
@@ -112,7 +114,6 @@ const submitPrompt = (text: string) => {
 
 onUnmounted(() => {
   submissionId++
-  console.log(timeoutId)
   if(timeoutId !== null){
     clearTimeout(timeoutId)
     timeoutId = null
