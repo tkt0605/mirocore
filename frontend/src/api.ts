@@ -107,3 +107,51 @@ export async function readMemory(
         throw error
     }
 }
+
+// 記憶を追加するAPI
+export async function writeMemory(
+    userName: string,
+    text: string
+): Promise<{ saved: boolean, message: string, memory: string }>{
+    try {
+        const params = new URLSearchParams({
+            user_name: userName,
+            text
+        })
+        const response = await fetch(`${API_URL}/memory/write?${params.toString()}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            }
+        })
+        if (!response.ok) {
+            throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
+        }
+
+        const data = await response.json()
+        if (
+            typeof data !== "object" ||
+            data === null ||
+            !("saved" in data) ||
+            typeof data.saved !== "boolean" ||
+            !("message" in data) ||
+            typeof data.message !== "string" ||
+            (
+                "memory" in data &&
+                typeof data.memory !== "string"
+            )
+        ){
+            throw new Error("無効なJSONレスポンス")
+        }
+
+        return data as {
+            saved: boolean,
+            message: string,
+            memory: string
+        }
+    } catch (error) {
+        console.error("Memory write failed:", error)
+        throw error
+    }
+}
