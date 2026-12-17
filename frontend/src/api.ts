@@ -70,3 +70,40 @@ export async function searchMemory(
         throw error
     }
 }
+
+// 記憶を取得するAPI
+export async function readMemory(
+    userName: string,
+    text: string
+): Promise<{ results: string[] }>{
+    try {
+        const params = new URLSearchParams({
+            user_name: userName,
+            text
+        })
+        const response = await fetch(`${API_URL}/memory/read?${params.toString()}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            }
+        })
+        if(!response.ok) {
+            throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
+        }
+        const data = await response.json()
+        if (
+            typeof data !== "object" ||
+            data === null ||
+            !("results" in data) ||
+            !Array.isArray(data.results) ||
+            data.results.some((item: unknown) => typeof item !== "string")
+        ){
+            throw new Error("無効なJSONレスポンス")
+        }
+        return data as { results: string[] }
+    } catch (error) {
+        console.error("Memory read failed:", error)
+        throw error
+    }
+}
