@@ -112,7 +112,7 @@ export async function readMemory(
 export async function writeMemory(
     userName: string,
     text: string
-): Promise<{ saved: boolean, message: string, memory: string }>{
+): Promise<{ saved: boolean, message: string, memory?: string }>{
     try {
         const params = new URLSearchParams({
             user_name: userName,
@@ -148,7 +148,7 @@ export async function writeMemory(
         return data as {
             saved: boolean,
             message: string,
-            memory: string
+            memory?: string
         }
     } catch (error) {
         console.error("Memory write failed:", error)
