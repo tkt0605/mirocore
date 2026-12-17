@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Expressive from '../components/Mirocore/Expressive.vue';
 import { useBotStatus } from '../composables/useBotStatus';
+import { searchMemory, writeMemory, readMemory, deleteMemory } from '../api';
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
 // const { status, setBotStatus, resetBotStatus } = useBotStatus()
@@ -38,45 +39,12 @@ const queryText = (value: unknown): string => {
     }
     return ''
 }
-const asStrings = (value: unknown): string[] => {
-    if(!Array.isArray(value)){
-        return []
-    }
-    return value.filter((item): item is string => typeof item === "string")
-}
+
 const modeFromQuery = (value: unknown): MemoryMode => {
     if (value === 'memory_get' || value === 'memory_post' || value === 'memory_read'){
         return value
     }
     return "memory_get"
-}
-
-  // 記憶の操作を行うAPIを呼び出す
-  const requestMemory = async(
-      path: string,
-      method: "GET" | "POST" | "DELETE",
-      params: Record<string, string>,
-      body?: Record<string, string>
-  ):Promise<Record<string, unknown>> => {
-    const query = new URLSearchParams(params)
-    const requestUrl = `http://localhost:8000/api/memory/${path}?${query.toString()}`
-    const response = await fetch(
-      requestUrl,
-      {
-        method,
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: body === undefined ? undefined : JSON.stringify(body)
-    })
-    if(!response.ok){
-      throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
-    }
-    const data: unknown = await response.json()
-    if(typeof data !== 'object' || data === null || Array.isArray(data)){
-      throw new Error('無効なJSONレスポンス')
-    }
-    return data as Record<string, unknown>
 }
 // 記憶の操作を行う
 const runRequest = async(
@@ -85,7 +53,6 @@ const runRequest = async(
 ): Promise<void> => {
     const current = ++requestId
     isLoading.value = true
-    // setBotStatus('thinking')
     dispatch("CONFIRM_INPUT")
     message.value = mode === "memory_post" ? "覚えています..." : "探します..."
     status_mode.value  = mode
@@ -94,50 +61,28 @@ const runRequest = async(
 
     try {
         if (mode === "memory_post"){
-            const data = await requestMemory(
-                "write",
-                "POST",
-                {
-                    "user_name": user_name,
-                    "text": text
-                }
-            )
-            if (current !== requestId){
-                return
-            }
-
-            message.value = typeof data.message === 'string' ? data.message : "記憶に失敗しました。"
-            results.value = data.saved === true && typeof data.memory === 'string' ? [data.memory] : []
+          const data = await writeMemory(user_name, text)
+          if (current !== requestId){
+            return
+          }
+          message.value = typeof data.message === 'string' ? data.message : "記憶に失敗しました。"
+          results.value = data.saved ===true && typeof data.memory === 'string' ? [data.memory] : []
         }else if (mode === "memory_read"){
-            const data = await requestMemory(
-                "read",
-                "GET",
-                {
-                    "user_name": user_name,
-                    "text": text
-                }
-            )
-            if (current !== requestId){
-                return
-            }
-            results.value = asStrings(data.results)
-            message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
+          const data = await readMemory(user_name, text)
+          if (current !== requestId){
+            return
+          }
+
+          results.value = data.results
+          message.value = results.value.length === 0 ? "一致する記憶はありません。" : ""
         }else {
-            const data = await requestMemory(
-                'search',
-                "GET",
-                {
-                    "user_name": user_name,
-                    "query": text
-                }
-            )
-            if (current !== requestId){
-                return
-            }
-            results.value = asStrings(data.results)
-            message.value = results.value.length === 0 ? '一致する記憶はありません。' : ''
+          const data = await searchMemory(user_name, text)
+          if (current !== requestId){
+            return
+          }
+          results.value = data.results
+          message.value = results.value.length === 0 ? "一致する記憶はありません。" : ""
         }
-        // setBotStatus('speaking')
         dispatch("REPLY_READY")
     } catch (error) {
       if (current !== requestId){
@@ -226,29 +171,17 @@ const confirmDelete = async(): Promise<void> => {
   dispatch("CONFIRM_INPUT")
   message.value = '削除しています...'
   try {
-    const data = await requestMemory(
-      "delete",
-      "DELETE",
-      {
-        "user_name": user_name,
-        "text": target
-      }
-    )
+    const data = await deleteMemory(user_name, target)
     if (current !== requestId){
       return
     }
-    if (data.deleted !== true) {
-      message.value = typeof data.message === 'string'
-        ? data.message
-        : "記憶の削除に失敗しました。"
-      // setBotStatus('error')
+    if (!data.deleted){
+      message.value = data.message
       dispatch("FAILED")
       return
     }
     results.value = results.value.filter((item: string) => item !== target)
-    message.value = typeof data.message === 'string'
-      ? data.message
-      : "記憶を削除しました。"
+    message.value = data.message
     // setBotStatus('speaking')
     dispatch("REPLY_READY")
   } catch (error) {
