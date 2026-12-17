@@ -1,4 +1,5 @@
 const API_URL = "http://127.0.0.1:8000/api"
+
 // 健康状態を取得するAPI
 export async function getHealth(): Promise<{ status: string, message: string }> {
     try {
@@ -30,3 +31,42 @@ export async function getHealth(): Promise<{ status: string, message: string }> 
     }
 }
 
+// 記憶を検索するAPI
+export async function searchMemory(
+    userName: string,
+    query: string
+): Promise<{ keywords: string[], results: string[] }> {
+    try{
+        const params = new URLSearchParams({
+            user_name: userName,
+            query
+        })
+        const response = await fetch(`${API_URL}/memory/search?${params.toString()}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            }
+        })
+        if(!response.ok){
+            throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
+        }
+        const data = await response.json()
+        if (
+            typeof data !== "object" ||
+            data === null ||
+            !("keywords" in data) ||
+            !("results" in data) ||
+            !Array.isArray(data.keywords) ||
+            !Array.isArray(data.results) ||
+            data.keywords.some((keyword: unknown) => typeof keyword !== "string") ||
+            data.results.some((result: unknown) => typeof result !== "string")
+        ) {
+            throw new Error("無効なJSONレスポンス")
+        }
+        return data as { keywords: string[], results: string[] }
+    }catch(error) {
+        console.error("Memory search failed:", error)
+        throw error
+    }
+}
