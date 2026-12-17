@@ -155,3 +155,48 @@ export async function writeMemory(
         throw error
     }
 }
+
+// 記憶を削除するAPI
+export async function deleteMemory(
+    userName: string,
+    text: string
+): Promise<{ deleted: boolean, message: string, results: string[] }>{
+    try {
+        const params = new URLSearchParams({
+            user_name: userName,
+            text
+        })
+        const response = await fetch(`${API_URL}/memory/delete?${params.toString()}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            }
+        })
+        if (!response.ok) {
+            throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`)
+        }
+        const data = await response.json()
+        if (
+            typeof data !== "object" ||
+            data === null ||
+            !("deleted" in data) ||
+            typeof data.deleted !== "boolean" ||
+            !("message" in data) ||
+            typeof data.message !== "string" ||
+            !("results" in data) ||
+            !Array.isArray(data.results) ||
+            data.results.some((item: unknown) => typeof item !== "string")
+        ){
+            throw new Error("無効なJSONレスポンス")
+        }
+        return data as {
+            deleted: boolean,
+            message: string,
+            results: string[]
+        }
+    } catch (error) {
+        console.error("Memory delete failed:", error)
+        throw error
+    }
+}
