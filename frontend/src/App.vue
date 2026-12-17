@@ -7,19 +7,6 @@ import { getHealth } from './api';
 
 
 onMounted(async() => {
-  // try {
-  //   const response = await fetch('http://127.0.0.1:8000/api/health')
-  //   if (!response.ok){
-  //     throw new Error("Failed to fetch health check")
-  //   }
-  //   const data = await response.json()
-  //   if (data.status=="ok"){
-  //   } else {
-  //     console.error("I can't get the Health Message")
-  //   }
-  // } catch (error) {
-  //   console.error("Error fetching health check:", error)
-  // }
   try {
     const { status, message } = await getHealth()
     if (status === "ok") {
