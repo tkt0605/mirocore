@@ -3,21 +3,32 @@ import { onMounted, ref } from 'vue';
 import { RouterView} from 'vue-router';
 import Sidebar from './components/AppDesign/Sidebar.vue';
 
+import { getHealth } from './api';
 
 
 onMounted(async() => {
+  // try {
+  //   const response = await fetch('http://127.0.0.1:8000/api/health')
+  //   if (!response.ok){
+  //     throw new Error("Failed to fetch health check")
+  //   }
+  //   const data = await response.json()
+  //   if (data.status=="ok"){
+  //   } else {
+  //     console.error("I can't get the Health Message")
+  //   }
+  // } catch (error) {
+  //   console.error("Error fetching health check:", error)
+  // }
   try {
-    const response = await fetch('http://127.0.0.1:8000/api/health')
-    if (!response.ok){
-      throw new Error("Failed to fetch health check")
-    }
-    const data = await response.json()
-    if (data.status=="ok"){
+    const { status, message } = await getHealth()
+    if (status === "ok") {
+      console.log("Health check succeeded:", message)
     } else {
-      console.error("I can't get the Health Message")
+      console.error("Health check failed:", message)
     }
   } catch (error) {
-    console.error("Error fetching health check:", error)
+    console.error("Health check failed:", error)
   }
 })
 

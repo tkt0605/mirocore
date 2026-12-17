@@ -1,5 +1,5 @@
 const API_URL = "http://127.0.0.1:8000/api"
-
+// 健康状態を取得するAPI
 export async function getHealth(): Promise<{ status: string, message: string }> {
     try {
         const response = await fetch(`${API_URL}/health`, {
