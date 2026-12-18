@@ -214,7 +214,7 @@ export async function postReply(
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userName,
+                user_name:userName,
                 text
             })
         })
