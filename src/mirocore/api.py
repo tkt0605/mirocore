@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,7 +14,9 @@ from mirocore.terminal_robot.write_read import (
     specific_delete_user_local_json,
     write_user_local_json,
 )
-from mirocore.terminal_robot.reply import propose_memory
+from mirocore.terminal_robot.reply import (
+    propose_memory, reply_to_greeting
+)
 
 load_dotenv()
 def split_csb(value: str | None) -> list[str]:
@@ -131,3 +134,20 @@ def delete_memory_api(user_name: str, text: str) -> dict[str, str |  list[str] |
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) from e
+
+class ReplyRequest(BaseModel):
+    user_name: str
+    text: str
+
+@app.post("/api/reply")
+def reply_api(request: ReplyRequest) -> dict[str, str]:
+    if not request.text.strip():
+        return {
+            "reply": "もう一度話してくれる？"
+        }
+    reply = reply_to_greeting(request.text, request.user_name)
+    if reply is None:
+        reply = f"{request.user_name}さん、ごめんね。もう一度聞いてくれる？"
+    return {
+        "reply": reply
+    }
