@@ -200,3 +200,39 @@ export async function deleteMemory(
         throw error
     }
 }
+
+// Replyを取得するAPI
+
+export async function postReply(
+    userName: string,
+    text: string
+): Promise<{ reply: string }>{
+    try {
+        const response = await fetch(`${API_URL}/reply`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userName,
+                text
+            })
+        })
+        if (!response.ok) {
+            throw new Error(`HTTPエラー: ${response.status}, ${response.statusText}`)
+        }
+        const data = await response.json()
+        if (
+            typeof data !== "object" ||
+            data === null ||
+            !("reply" in data) ||
+            typeof data.reply !== "string"
+        ){
+            throw new Error("無効なJSONレスポンス")
+        }
+        return data as { reply: string }
+    } catch (error) {
+        console.error("Reply failed:", error)
+        throw error
+    }
+}
