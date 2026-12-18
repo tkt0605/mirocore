@@ -1,4 +1,3 @@
-from email.policy import HTTP
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,9 +25,6 @@ def split_csb(value: str | None) -> list[str]:
 ALLOW_ORIGINS = split_csb(os.getenv("CORS_ALLOW_ORIGINS"))
 ALLOW_METHODS = split_csb(os.getenv("CORS_ALLOW_METHODS"))
 ALLOW_HEADERS = split_csb(os.getenv("CORS_ALLOW_HEADERS"))
-print("ALLOW_ORIGINS:", ALLOW_ORIGINS)
-print("ALLOW_METHODS:", ALLOW_METHODS)
-print("ALLOW_HEADERS:", ALLOW_HEADERS)
 
 app = FastAPI()
 app.add_middleware(
