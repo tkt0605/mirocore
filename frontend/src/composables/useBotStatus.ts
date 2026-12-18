@@ -14,16 +14,6 @@ const clearReturnTimer = (): void => {
     }
 }
 
-// const setBotStatus = (newStatus: BotStatus): void => {
-//     clearReturnTimer()
-//     status.value = newStatus
-//     if(newStatus === "speaking" || newStatus === "error"){
-//         returntimeId = setTimeout(() => {
-//             returntimeId = null
-//             status.value = "idle"
-//         }, RETURN_TIME)
-//     }
-// }
 const resetBotStatus = (): void => {
     clearReturnTimer()
     status.value = "idle"
@@ -62,7 +52,6 @@ const dispatch = (event: TransitionEvents):void => {
 export function useBotStatus(){
     return {
         status: readonly(status),
-        // setBotStatus,
         resetBotStatus,
         dispatch
     }
