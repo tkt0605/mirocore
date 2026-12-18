@@ -60,8 +60,10 @@ def search_memory_api(user_name: str, query: str):
             "keywords": keywords,
             "results": results
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    except HTTPException:
+        raise
+    except (ValueError, OSError) as e:
+        raise HTTPException(status_code=500, detail="記憶の検索に失敗しました。") from e
 
 @app.post("/api/memory/write")
 def write_memory_api(user_name:  str, text: str) -> dict[str, str | bool]:
@@ -79,9 +81,10 @@ def write_memory_api(user_name:  str, text: str) -> dict[str, str | bool]:
             "message": "記憶を追加しました。",
             "memory": memory,
         }
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    except HTTPException:
+        raise
+    except (ValueError, OSError, RuntimeError) as e:
+        raise HTTPException(status_code=500, detail="記憶の保存に失敗しました。") from e
 
 @app.get("/api/memory/read")
 def read_memory_api(user_name: str, text: str) -> dict[str, list[str]]:
@@ -96,8 +99,10 @@ def read_memory_api(user_name: str, text: str) -> dict[str, list[str]]:
         return {
             "results": results
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    except HTTPException:
+        raise
+    except (ValueError, OSError) as e:
+        raise HTTPException(status_code=500, detail="記憶の読み込みに失敗しました。") from e
 
 @app.delete("/api/memory/delete")
 def delete_memory_api(user_name: str, text: str) -> dict[str, str |  list[str] | bool]:
@@ -132,8 +137,10 @@ def delete_memory_api(user_name: str, text: str) -> dict[str, str |  list[str] |
             "message": "記憶を削除しました。",
             "results": remaining,
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+    except HTTPException:
+        raise
+    except (ValueError, OSError, RuntimeError) as e:
+        raise HTTPException(status_code=500, detail="記憶の削除に失敗しました。") from e
 
 class ReplyRequest(BaseModel):
     user_name: str
