@@ -6,7 +6,6 @@ import { useBotStatus } from '../composables/useBotStatus';
 import { searchMemory, writeMemory, readMemory, deleteMemory } from '../api';
 type MemoryMode = "memory_get" | "memory_post" | "memory_read";
 
-// const { status, setBotStatus, resetBotStatus } = useBotStatus()
 const { status, resetBotStatus, dispatch} = useBotStatus()
 const isLoading = ref<boolean>(false)
 const route = useRoute()
@@ -89,7 +88,6 @@ const runRequest = async(
         return
       }
       dispatch("FAILED")
-      // setBotStatus('error')
       console.error("リクエスト要求・実行に失敗しました:", error)
       message.value = "記憶の操作に失敗しました。"
       results.value = []
@@ -167,7 +165,6 @@ const confirmDelete = async(): Promise<void> => {
   }
   const current = ++requestId
   isLoading.value = true
-  // setBotStatus('thinking')
   dispatch("CONFIRM_INPUT")
   message.value = '削除しています...'
   try {
@@ -182,7 +179,6 @@ const confirmDelete = async(): Promise<void> => {
     }
     results.value = results.value.filter((item: string) => item !== target)
     message.value = data.message
-    // setBotStatus('speaking')
     dispatch("REPLY_READY")
   } catch (error) {
     if(current !== requestId){
@@ -190,7 +186,6 @@ const confirmDelete = async(): Promise<void> => {
     }
     console.error('Error deleting memory:', error)
     message.value = '記憶の操作に失敗しました。'
-    // setBotStatus('error')
     dispatch("FAILED")
   }finally{
     if(current === requestId){
