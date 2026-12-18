@@ -9,6 +9,7 @@ import {
   NavigationFailureType,
 } from 'vue-router';
 import { useBotStatus } from '../composables/useBotStatus';
+import { postReply } from '../api';
 
 
 const router = useRouter();
@@ -51,6 +52,7 @@ const onPromptBlur = (event: FocusEvent): void=>{
   }
 }
 
+const botReply = ref<string | null>(null)
 let timeoutId: ReturnType<typeof setTimeout> | null = null
 const submitPrompt = (text: string) => {
   dispatch("CONFIRM_INPUT")
@@ -64,13 +66,21 @@ const submitPrompt = (text: string) => {
     }
     timeoutId = null
     try{
-      const response =await router.push({
-        name: 'output',
-        query: {
-          mode: selected_mode.value,
-          prompt: text,
-        }
-      })
+      // outputページでの画面転移用のコード
+      // const response =await router.push({
+      //   name: 'output',
+      //   query: {
+      //     mode: selected_mode.value,
+      //     prompt: text,
+      //   }
+      // })
+
+      // replyを呼び出すAPI
+      const userName = "takato"
+      const response = await postReply(userName, text)
+      botReply.value = response.reply
+      dispatch("REPLY_READY")
+
       if (current === submissionId){
         if(isNavigationFailure(response, NavigationFailureType.aborted)){
           console.warn('Navigation aborted')
@@ -128,6 +138,9 @@ onUnmounted(() => {
       />
       <ModeSlecter @submit-mode="selectMode" />
     </div>
+  </div>
+  <div class="output-block" v-if="botReply">
+    <p>{{ botReply }}</p>
   </div>
 </template>
 
