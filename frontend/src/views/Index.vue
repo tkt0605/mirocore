@@ -3,16 +3,9 @@ import Expressive from '../components/Mirocore/Expressive.vue';
 import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
 import { computed, ref, onUnmounted } from 'vue';
-import { 
-  useRouter,
-  isNavigationFailure,
-  NavigationFailureType,
-} from 'vue-router';
 import { useBotStatus } from '../composables/useBotStatus';
 import { postReply } from '../api';
 
-
-const router = useRouter();
 let submissionId = 0
 const { status, dispatch} = useBotStatus();
 const modes = [
@@ -66,41 +59,11 @@ const submitPrompt = (text: string) => {
     }
     timeoutId = null
     try{
-      // outputページでの画面転移用のコード
-      // const response =await router.push({
-      //   name: 'output',
-      //   query: {
-      //     mode: selected_mode.value,
-      //     prompt: text,
-      //   }
-      // })
-
       // replyを呼び出すAPI
       const userName = "takato"
       const response = await postReply(userName, text)
       botReply.value = response.reply
       dispatch("REPLY_READY")
-
-      if (current === submissionId){
-        if(isNavigationFailure(response, NavigationFailureType.aborted)){
-          console.warn('Navigation aborted')
-          dispatch("FAILED")
-          return
-        }else if (isNavigationFailure(response, NavigationFailureType.cancelled)){
-          console.warn('Navigation cancelled')
-          if(status.value === "thinking" ){
-            dispatch("RETURN_TO_PAGE")
-          }
-          return
-        }else if (isNavigationFailure(response, NavigationFailureType.duplicated)){
-          console.warn('Navigation duplicated')
-          console.log("既に現在のページを表示しています")
-          if(status.value === "thinking"){
-            dispatch("RETURN_TO_PAGE")
-          }
-          return
-        }
-      }
     }catch(error){
       if (current === submissionId){
         console.error(error)
