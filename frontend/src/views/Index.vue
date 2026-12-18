@@ -8,14 +8,11 @@ import {
   isNavigationFailure,
   NavigationFailureType,
 } from 'vue-router';
-// import type { BotStatus } from '../expressive/types';
 import { useBotStatus } from '../composables/useBotStatus';
 
 
 const router = useRouter();
-// const botStatus = ref<BotStatus>("idle")
 let submissionId = 0
-// const { status, setBotStatus, resetBotStatus} = useBotStatus();
 const { status, dispatch} = useBotStatus();
 const modes = [
   { id: "memory_get", text: "聞く" },
@@ -40,7 +37,6 @@ const placeholder = computed(() => {
 
 const onPromptFocus = ():void => {
   if(status.value === "idle"){
-    // setBotStatus("listening")
     dispatch("START_LISTENING")
   }
 }
@@ -50,9 +46,6 @@ const onPromptBlur = (event: FocusEvent): void=>{
   if ( form instanceof HTMLFormElement && next instanceof Node && form.contains(next) ){
     return;
   }
-  // if (status.value !== "idle"){
-  //   resetBotStatus()
-  // }
   if (status.value === "listening") {
     dispatch("NOT_FOCUSED")
   }
@@ -60,7 +53,6 @@ const onPromptBlur = (event: FocusEvent): void=>{
 
 let timeoutId: ReturnType<typeof setTimeout> | null = null
 const submitPrompt = (text: string) => {
-  // setBotStatus("thinking")
   dispatch("CONFIRM_INPUT")
   const current = ++submissionId
   if(timeoutId !== null){
@@ -82,13 +74,11 @@ const submitPrompt = (text: string) => {
       if (current === submissionId){
         if(isNavigationFailure(response, NavigationFailureType.aborted)){
           console.warn('Navigation aborted')
-          // setBotStatus("error")
           dispatch("FAILED")
           return
         }else if (isNavigationFailure(response, NavigationFailureType.cancelled)){
           console.warn('Navigation cancelled')
           if(status.value === "thinking" ){
-            // setBotStatus("idle")
             dispatch("RETURN_TO_PAGE")
           }
           return
@@ -96,7 +86,6 @@ const submitPrompt = (text: string) => {
           console.warn('Navigation duplicated')
           console.log("既に現在のページを表示しています")
           if(status.value === "thinking"){
-            // setBotStatus("idle")
             dispatch("RETURN_TO_PAGE")
           }
           return
@@ -105,7 +94,6 @@ const submitPrompt = (text: string) => {
     }catch(error){
       if (current === submissionId){
         console.error(error)
-        // setBotStatus("error")
         dispatch("FAILED")
       }
     }
