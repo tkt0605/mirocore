@@ -81,7 +81,7 @@ const submitPrompt = (text: string) => {
         }
         const response = await searchMemory(userName, text)
         botReply.value = response.results.join("\n")
-        console.log("keywoprds", response.keywords)
+        // console.log("keywoprds", response.keywords)
         dispatch("REPLY_READY")
       }
     }catch(error){
