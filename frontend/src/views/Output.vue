@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import Expressive from '../components/Mirocore/Expressive.vue';
 import { useBotStatus } from '../composables/useBotStatus';
 import { searchMemory, writeMemory, readMemory, deleteMemory } from '../api';
-type MemoryMode = "memory_get" | "memory_post" | "memory_read";
+type MemoryMode = "memory_get" | "memory_post" | "memory_search";
 
 const { status, resetBotStatus, dispatch} = useBotStatus()
 const isLoading = ref<boolean>(false)
@@ -26,7 +26,7 @@ const heading = computed(() => {
     if (status_mode.value === "memory_post"){
         return "覚えた記憶"
     }
-    if (status_mode.value === "memory_get" || status_mode.value === "memory_read"){
+    if (status_mode.value === "memory_get" || status_mode.value === "memory_search"){
         return "検索結果"
     }
     return "記憶"
@@ -40,7 +40,7 @@ const queryText = (value: unknown): string => {
 }
 
 const modeFromQuery = (value: unknown): MemoryMode => {
-    if (value === 'memory_get' || value === 'memory_post' || value === 'memory_read'){
+    if (value === 'memory_get' || value === 'memory_post' || value === 'memory_search'){
         return value
     }
     return "memory_get"
@@ -66,7 +66,7 @@ const runRequest = async(
           }
           message.value = typeof data.message === 'string' ? data.message : "記憶に失敗しました。"
           results.value = data.saved ===true && typeof data.memory === 'string' ? [data.memory] : []
-        }else if (mode === "memory_read"){
+        }else if (mode === "memory_search"){
           const data = await readMemory(user_name, text)
           if (current !== requestId){
             return
@@ -103,7 +103,7 @@ const loadFromRoute = async(): Promise<void> => {
     const text = queryText(route.query.prompt)
     const mode = modeFromQuery(route.query.mode)
     draft.value = text
-    exactMatch.value = mode === "memory_read"
+    exactMatch.value = mode === "memory_search"
 
     if(text === ''){
       requestId += 1
@@ -141,7 +141,7 @@ const submitSearch = (): void => {
     if (text === ''){
         return
     }
-    const mode: MemoryMode = exactMatch.value ? "memory_read" : "memory_get"
+    const mode: MemoryMode = exactMatch.value ? "memory_search" : "memory_get"
     void openMemory(mode, text)
 }
 

@@ -9,8 +9,9 @@ import { postReply } from '../api';
 let submissionId = 0
 const { status, dispatch} = useBotStatus();
 const modes = [
-  { id: "memory_get", text: "聞く" },
-  { id: "memory_post", text: "覚える" },
+    { id: "memory_get", text: "聞く" },
+    { id: "memory_post", text: "覚える" },
+    { id: "memory_search", text: "検索" },
 ]
 const selectMode = (mode: (typeof modes)[number]['id']) => {
     selected_mode.value = mode
@@ -23,7 +24,7 @@ const placeholder = computed(() => {
     return "ここに聞きたいことを入力してください"
   } else if (selected_mode.value === "memory_post"){
     return "ここに覚えてほしいことを入力してください"
-  }else if (selected_mode.value === "memory_read"){
+  }else if (selected_mode.value === "memory_search"){
     return "ここに検索したいことを入力してください"
   }
   return undefined
@@ -62,6 +63,9 @@ const submitPrompt = (text: string) => {
       // replyを呼び出すAPI
       const userName = "takato"
       const response = await postReply(userName, text)
+      console.log("current", current)
+      console.log("submissionId", submissionId)
+      console.log("selected_mode", selected_mode.value)
       if (current !== submissionId) {
         return
       }
