@@ -3,4 +3,4 @@ export type BotStatus =
 
 export type  TransitionEvents =
      "START_LISTENING" | "CONFIRM_INPUT" | "REPLY_READY" | "OUTPUT_DONE" | "FAILED" | "ERROR_SHOWN"
-     | "NOT_FOCUSED" | "RETURN_TO_PAGE"
+     | "NOT_FOCUSED"
