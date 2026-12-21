@@ -62,6 +62,9 @@ const submitPrompt = (text: string) => {
       // replyを呼び出すAPI
       const userName = "takato"
       const response = await postReply(userName, text)
+      if (current !== submissionId) {
+        return
+      }
       botReply.value = response.reply
       dispatch("REPLY_READY")
     }catch(error){
