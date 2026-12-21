@@ -69,26 +69,26 @@ const submitPrompt = (text: string) => {
     try{
       const userName = "takato"
       if (selected_mode.value === "memory_get") {
+        const response = await postReply(userName, text)
         if (current !== submissionId) {
           return
         }
-        const response = await postReply(userName, text)
         clearReply()
         botReply.value = response.reply
         dispatch("REPLY_READY")
       }else if (selected_mode.value === "memory_post") {
+        const response = await writeMemory(userName, text)
         if (current !== submissionId) {
           return
         }
-        const response = await writeMemory(userName, text)
         clearReply()
         botReply.value = response.message
         dispatch("REPLY_READY")
       }else if(selected_mode.value === "memory_search") {
+        const response = await searchMemory(userName, text)
         if (current !== submissionId) {
           return
         }
-        const response = await searchMemory(userName, text)
         clearReply()
         serachResults.value = response.results
         dispatch("REPLY_READY")
