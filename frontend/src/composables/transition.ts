@@ -13,7 +13,6 @@ export const TRANSITIONS: Record<BotStatus, Partial<Record<TransitionEvents, Bot
     },
     "thinking": {
         "REPLY_READY": "speaking",
-        "RETURN_TO_PAGE": "idle",
         "FAILED": "error",
         "CONFIRM_INPUT": "thinking"
     },
