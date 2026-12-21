@@ -61,20 +61,26 @@ const submitPrompt = (text: string) => {
     timeoutId = null
     try{
       const userName = "takato"
-      if (current !== submissionId) {
-        return
-      }
       if (selected_mode.value === "memory_get") {
+        if (current !== submissionId) {
+          return
+        }
         const response = await postReply(userName, text)
         botReply.value = response.reply
         dispatch("REPLY_READY")
       }else if (selected_mode.value === "memory_post") {
+        if (current !== submissionId) {
+          return
+        }
         const response = await writeMemory(userName, text)
         botReply.value = response.message
         dispatch("REPLY_READY")
       }else if(selected_mode.value === "memory_search") {
+        if (current !== submissionId) {
+          return
+        }
         const response = await searchMemory(userName, text)
-        botReply.value = response.results[0]
+        botReply.value = response.results.join("\n")
         console.log("keywoprds", response.keywords)
         dispatch("REPLY_READY")
       }
