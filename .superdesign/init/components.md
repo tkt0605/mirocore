@@ -84,7 +84,7 @@ const SubmitPrompt = (): void => {
 import { ref } from 'vue';
 const modes = [
     { id: "memory_get", text: "引き出す" },
-    { id: "memory_read", text: "読み出す" },
+    { id: "memory_search", text: "読み出す" },
     { id: "memory_write", text: "書き込む" },
     { id: "memory_delete", text: "消去する" },
 ]
