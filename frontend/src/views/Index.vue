@@ -4,7 +4,7 @@ import PromptBar from '../components/Mirocore/PromptBar.vue';
 import ModeSlecter from '../components/Mirocore/ModeSlecter.vue';
 import { computed, ref, onUnmounted } from 'vue';
 import { useBotStatus } from '../composables/useBotStatus';
-import { postReply } from '../api';
+import { postReply, searchMemory, writeMemory } from '../api';
 
 let submissionId = 0
 const { status, dispatch} = useBotStatus();
@@ -60,17 +60,24 @@ const submitPrompt = (text: string) => {
     }
     timeoutId = null
     try{
-      // replyを呼び出すAPI
       const userName = "takato"
-      const response = await postReply(userName, text)
-      console.log("current", current)
-      console.log("submissionId", submissionId)
-      console.log("selected_mode", selected_mode.value)
       if (current !== submissionId) {
         return
       }
-      botReply.value = response.reply
-      dispatch("REPLY_READY")
+      if (selected_mode.value === "memory_get") {
+        const response = await postReply(userName, text)
+        botReply.value = response.reply
+        dispatch("REPLY_READY")
+      }else if (selected_mode.value === "memory_post") {
+        const response = await writeMemory(userName, text)
+        botReply.value = response.message
+        dispatch("REPLY_READY")
+      }else if(selected_mode.value === "memory_search") {
+        const response = await searchMemory(userName, text)
+        botReply.value = response.results[0]
+        console.log("keywoprds", response.keywords)
+        dispatch("REPLY_READY")
+      }
     }catch(error){
       if (current === submissionId){
         console.error(error)
