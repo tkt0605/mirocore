@@ -47,7 +47,14 @@ const onPromptBlur = (event: FocusEvent): void=>{
 }
 
 const botReply = ref<string | null>(null)
+const serachResults = ref<string[] | null>(null)
 let timeoutId: ReturnType<typeof setTimeout> | null = null
+
+const clearReply = () => {
+  botReply.value = null
+  serachResults.value = null
+}
+
 const submitPrompt = (text: string) => {
   dispatch("CONFIRM_INPUT")
   const current = ++submissionId
@@ -68,6 +75,7 @@ const submitPrompt = (text: string) => {
         const response = await postReply(userName, text)
         botReply.value = response.reply
         dispatch("REPLY_READY")
+        clearReply()
       }else if (selected_mode.value === "memory_post") {
         if (current !== submissionId) {
           return
@@ -80,8 +88,7 @@ const submitPrompt = (text: string) => {
           return
         }
         const response = await searchMemory(userName, text)
-        botReply.value = response.results.join("\n")
-        // console.log("keywoprds", response.keywords)
+        serachResults.value = response.results
         dispatch("REPLY_READY")
       }
     }catch(error){
@@ -124,6 +131,12 @@ onUnmounted(() => {
   </div>
   <div class="output-block" v-if="botReply">
     <p>{{ botReply }}</p>
+  </div>
+  <div class="output-block" v-if="serachResults">
+    <ul>
+      <li v-for="result in serachResults" :key="result">{{ result }}</li>
+      <li v-if="serachResults.length === 0">検索結果がありません</li>
+    </ul>
   </div>
 </template>
 
