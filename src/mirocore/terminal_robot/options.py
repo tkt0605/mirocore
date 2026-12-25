@@ -1,6 +1,5 @@
 from doctest import FAIL_FAST
 from re import search
-from tkinter import NO
 from traceback import print_tb
 from types import NoneType
 from mirocore.terminal_robot.state import RobotEvent, RobotState, transition

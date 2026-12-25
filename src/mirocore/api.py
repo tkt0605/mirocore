@@ -113,24 +113,38 @@ def delete_memory_api(user_name: str, text: str) -> dict[str, str |  list[str] |
         memories = data.get("memories", [])
         if not isinstance(memories, list):
             raise HTTPException(status_code=500, detail="記憶データの形式が不正です。")
-        keywords = extract_search_keywords(text)
-        matched_memory = search_memory(memories, keywords)
-        if len(matched_memory) == 0:
+            
+        remaining = [
+            memory for memory in memories if text != memory
+        ]
+
+        if len(remaining) == len(memories):
             return {
                 "deleted": False,
                 "message": "削除する記憶が見つかりません。",
                 "results": [],
             }
-        if len(matched_memory) > 1:
-            return {
-                "deleted": False,
-                "message": "複数の記憶が見つかりました。",
-                "results": matched_memory,
-            }
-        target_memory = matched_memory[0]
-        remaining = [
-            memory for memory in memories if memory != target_memory
-        ]
+
+        # keywords = extract_search_keywords(text)
+        # # ここで、search_memoryの呼び出しをやめる。
+        # matched_memory = search_memory(memories, keywords)
+        # if len(matched_memory) == 0:
+        #     return {
+        #         "deleted": False,
+        #         "message": "削除する記憶が見つかりません。",
+        #         "results": [],
+        #     }
+        # if len(matched_memory) > 1:
+        #     return {
+        #         "deleted": False,
+        #         "message": "複数の記憶が見つかりました。",
+        #         "results": matched_memory,
+        #     }
+        # target_memory = matched_memory[0]
+        # remaining = [
+        #     memory for memory in memories if memory != target_memory
+        # ]
+
         specific_delete_user_local_json(user_name, remaining)
         return {
             "deleted": True,
